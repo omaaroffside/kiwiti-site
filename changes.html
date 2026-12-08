@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiwiti: What's new</title>
+<meta name="description" content="Every Kiwiti release and what changed in it.">
+<link rel="icon" href="img/rest.png">
+<style>
+:root { --paper:#f5efe1; --ink:#1e2a1b; --ink-2:#4a5446; --green:#3f9a36; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16.5px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif; }
+.wrap { max-width:760px; margin:0 auto; padding:40px 22px 80px; }
+a { color:var(--green); }
+a:focus-visible { outline:3px solid var(--green); outline-offset:3px; }
+h1 { font-size:34px; margin:0 0 4px; }
+.muted { color:var(--ink-2); font-size:14.5px; }
+article { background:#fff; border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); padding:16px 20px; margin:22px 0; }
+article h2 { font-size:20px; margin:0; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+article time { font-size:14px; font-weight:400; color:var(--ink-2); }
+.tag { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; background:#ffd84a; border:2px solid var(--ink); padding:0 6px; }
+.tag.new { background:#8fd16a; }
+article p, article li { margin:6px 0; }
+code { background:#f1ead9; padding:1px 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<p><a href="./">← Back to Kiwiti</a></p>
+<h1>What's new</h1>
+<p class="muted">Every Windows release, newest first. Kiwiti tells you when a new one is out, and you install it from Settings.</p>
+<div id="list"><p class="muted">Loading the releases…</p></div>
+<p class="muted">All releases and installers are also on <a id="gh" href="https://github.com/omaaroffside/kiwiti-site/releases">GitHub</a>.</p>
+</div>
+<script>
+const owner = "omaaroffside";
+const repo = "kiwiti-site"; // installers live here; the code repo is private
+document.getElementById("gh").href = `https://github.com/${owner}/${repo}/releases`;
+
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// Just enough Markdown for release notes: lists, bold, code, paragraphs.
+const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+function md(text) {
+  let html = "", list = false;
+  for (const raw of text.replace(/\r/g, "").split("\n")) {
+    const line = raw.trim();
+    const item = line.match(/^[-*]\s+(.*)/);
+    if (item) { if (!list) { html += "<ul>"; list = true; } html += `<li>${inline(item[1])}</li>`; continue; }
+    if (list) { html += "</ul>"; list = false; }
+    if (!line) continue;
+    const h = line.match(/^#+\s+(.*)/);
+    html += h ? `<p><b>${inline(h[1])}</b></p>` : `<p>${inline(line)}</p>`;
+  }
+  return list ? html + "</ul>" : html;
+}
+
+(async () => {
+  const box = document.getElementById("list");
+  try {
+    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases?per_page=100`);
+    if (!r.ok) throw 0;
+    const rels = (await r.json()).filter((x) => !x.prerelease && !x.draft);
+    box.innerHTML = rels.map((x, i) => {
+      let body = (x.body || "").trim();
+      const urgent = /^URGENT:?\s*/i.test(body);
+      body = body.replace(/^URGENT:?\s*/i, "");
+      const date = new Date(x.published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+      const tags = (i === 0 ? '<span class="tag new">Latest</span>' : "") + (urgent ? '<span class="tag">Important</span>' : "");
+      return `<article><h2>${esc(x.name || x.tag_name)} <time>${date}</time>${tags}</h2>${md(body) || '<p class="muted">Fixes and polish.</p>'}</article>`;
+    }).join("") || '<p class="muted">No releases yet.</p>';
+  } catch {
+    box.innerHTML = '<p class="muted">Couldn\'t load the releases right now. They\'re all on GitHub (link below).</p>';
+  }
+})();
+</script>
+</body>
+</html>
