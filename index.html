@@ -120,6 +120,11 @@ input:focus, select:focus, textarea:focus { outline: none; background: #fff; box
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .form-foot small { color: var(--ink-2); }
+.attach { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.attach small { color: var(--ink-2); }
+#fileList { display: contents; }
+.file { display: inline-flex; align-items: center; gap: 6px; max-width: 260px; padding: 4px 4px 4px 10px; border: 2px solid var(--ink); background: #fff; font: 500 14px var(--px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.file button { border: 0; background: none; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; color: var(--ink); }
 .msg { font: 500 15px var(--px); }
 .msg.bad { color: #b3332c; }
 .sent { text-align: center; padding: 30px 10px; }
@@ -222,6 +227,12 @@ footer a { color: var(--ink-2); }
             </select>
           </label>
           <label>Message<textarea name="message" maxlength="5000" required></textarea></label>
+          <div class="attach">
+            <input type="file" id="files" name="files" multiple accept="image/*,video/*,.pdf,.txt,.log" hidden>
+            <button class="btn" type="button" id="addFiles">Add screenshots or files</button>
+            <span id="fileList"></span>
+            <small>Up to 3, 4 MB each.</small>
+          </div>
           <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-foot">
             <small>We only use your email to answer you.</small>
@@ -247,7 +258,6 @@ footer a { color: var(--ink-2); }
 // ------------------------------------------------------------------ settings
 // Paste the teaser's YouTube link here once it's up. Until then: the channel.
 const YT_URL = "https://www.youtube.com/@kiwitiapp";
-const API = "https://kiwi-supporter.kiwi-pet.workers.dev/contact";
 const SOCIALS = [
   ["Instagram", "https://www.instagram.com/kiwitiapp", "ig"],
   ["TikTok", "https://www.tiktok.com/@kiwitiapp", "tt"],
@@ -446,30 +456,7 @@ async function life() {
 }
 life();
 addEventListener("resize", () => current && hide(current, true));
-
-// ------------------------------------------------------------------ contact us
-const form = $("#contact"), opened = Date.now();
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const f = Object.fromEntries(new FormData(form));
-  const msg = $("#formMsg"), btn = $("#sendBtn");
-  msg.className = "msg bad";
-  if (!f.name.trim()) return (msg.textContent = "What should we call you?"), form.name.focus();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.email.trim())) return (msg.textContent = "That email doesn't look right."), form.email.focus();
-  if (f.message.trim().length < 5) return (msg.textContent = "Write a little more?"), form.message.focus();
-  btn.disabled = true; msg.className = "msg"; msg.textContent = "Sending…";
-  try {
-    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...f, t: Date.now() - opened }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.ok) throw new Error(j.error || "Something went wrong. Try again?");
-    $("#contactCard").innerHTML = `<div class="sent"><div style="width:96px;height:50px;overflow:hidden;margin:0 auto;border-bottom:2px solid var(--ink)"><img src="img/happy.png" width="96" height="96" alt="" style="display:block"></div><h3>Got it. Thank you!</h3><p class="lede" style="margin:0 auto">We'll write back to <b></b> soon.</p></div>`;
-    $("#contactCard b").textContent = f.email.trim();
-  } catch (x) {
-    msg.className = "msg bad";
-    msg.textContent = x.message === "Failed to fetch" ? "Couldn't reach us. Check your connection and try again?" : x.message;
-    btn.disabled = false;
-  }
-});
 </script>
+<script src="help.js"></script>
 </body>
 </html>
