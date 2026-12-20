@@ -441,9 +441,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
     <h2 class="r d1">Bring Kiwiti home.</h2>
     <p class="lede r d2">Free for Windows 10 and 11, and in beta for Mac. He updates himself.</p>
     <div class="r d3 dls">
-      <div><a class="btn" id="dl" href="#">Download for Windows</a>
+      <div><a class="btn" id="dl" data-dl="win" href="#">Download for Windows</a>
       <div class="meta" id="dl-meta">Checking the latest version…</div></div>
-      <div><a class="btn ghost" id="dl-mac" href="#">Mac (beta)</a>
+      <div><a class="btn ghost" id="dl-mac" data-dl="mac" href="#">Mac (beta)</a>
       <div class="meta" id="mac-meta">macOS 11 or newer · <a href="#mac">How to open it</a></div></div>
     </div>
     <div class="steps">
@@ -602,5 +602,6 @@ if (!reduce) setInterval(() => { grow.forEach((im, i) => im.classList.toggle("no
 </script>
 <script src="play.js" defer></script>
 <script src="help.js"></script>
+<script src="stats.js" defer></script>
 </body>
 </html>
