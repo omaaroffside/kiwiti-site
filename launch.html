@@ -2,231 +2,276 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><!-- release day: rename back to index.html and drop this line -->
-<title>Kiwiti - Your desk buddy</title>
-<meta name="description" content="Kiwiti is your desk buddy: a tiny pixel bird who lives on your Windows desktop, with a pet with a full study toolbox, a focus garden, Swoop search and a PDF reader. Free, light, offline and private.">
-<meta property="og:title" content="Kiwiti - Your desk buddy">
-<meta property="og:description" content="A little green bird for your desktop. Made by a med student, inspired by a real green bird. Free for Windows.">
-<meta property="og:image" content="img/look-green.png">
-<link rel="icon" href="img/rest.png">
+<script>
+// Private preview: only https://kiwiti.app/?launch opens this page; any other
+// visit goes to the current site. The address bar shows /?launch.
+if (!/[?&]launch\b/.test(location.search)) location.replace("/");
+else if (location.protocol !== "file:") history.replaceState(null, "", "/?launch" + location.hash);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><!-- release day: rename back to index.html, drop this line and the ?launch script above, and the gate script in the old index.html -->
+<title>Kiwiti - Someone's moving in.</title>
+<meta name="description" content="Kiwiti is a tiny pixel bird who lives on your desktop. He keeps you company, grows a garden while you focus, and never gets in your way. Free for Windows, beta for Mac.">
+<meta property="og:title" content="Kiwiti - Someone's moving in.">
+<meta property="og:description" content="A tiny pixel bird who lives on your desktop. Free for Windows, beta for Mac.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kiwiti.app/">
+<meta property="og:site_name" content="Kiwiti">
+<meta property="og:image" content="https://kiwiti.app/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cde8f5">
+<link rel="icon" href="img/look.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <style>
 :root {
-  --paper: #f5efe1;
-  --paper-2: #ece3cf;
-  --ink: #1e2a1b;
-  --ink-2: #4a5545;
-  --green: #4fae3c;
-  --green-d: #2c6b25;
-  --leaf: #8fd16a;
-  --sky: #cfe8f4;
-  --sun: #f2b544;
-  --rose: #e0605a;
-  --night: #14130f;
+  --sky1: #ffd7ae; --sky2: #cde8f5;
+  --ink: #1e2a1b; --ink-2: #4a5545; --cream: #f6efdd; --cream-2: #c9c0aa;
+  --paper: #fffdf7; --green: #4fae3c; --green-d: #2c6b25; --leaf: #8fd16a; --sun: #f2b544; --rose: #e0605a;
   --px: "Pixelify Sans", ui-monospace, monospace;
   --serif: "Newsreader", Georgia, serif;
-  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --edge: 3px solid var(--ink);
+  --pad: max(20px, env(safe-area-inset-left));
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-img.px, .px img, canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
-a { color: var(--green-d); }
-.wrap { width: min(1080px, 100% - 40px); margin: 0 auto; }
-h1, h2, h3 { font-family: var(--px); font-weight: 700; line-height: 1.05; margin: 0; letter-spacing: -.01em; }
-h2 { font-size: clamp(36px, 5.4vw, 60px); }
-.kick { font: 500 15px var(--px); text-transform: uppercase; letter-spacing: .14em; color: var(--green-d); margin-bottom: 14px; }
-.lede { font-size: clamp(17px, 1.6vw, 20px); color: var(--ink-2); max-width: 58ch; }
-section { padding: clamp(80px, 11vw, 140px) 0; position: relative; }
+[hidden] { display: none !important; }
+#pay .mail { display: grid; gap: 6px; margin: 4px 0 12px; font-size: 14px; font-weight: 600; }
+#pay .mail input { font: inherit; font-weight: 400; padding: 10px 12px; border-radius: 10px; border: 2px solid rgba(35,48,31,.18); background: #fff; color: #23301f; }
+#pay .mail input:focus { outline: none; border-color: #6aa84f; }
+#pay .mail.bad input { border-color: #d9534f; animation: nudge .3s; }
+#pay .mail small { font-weight: 400; opacity: .7; font-size: 12px; line-height: 1.4; }
+@keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+*, *::before, *::after { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "clig" 0, "calt" 0, "dlig" 0, "rlig" 0 !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+/* The sky behind the whole page; launch.js moves it from sunrise to midnight as you scroll. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: linear-gradient(var(--sky1), var(--sky2)); }
+#stars { position: fixed; inset: 0; z-index: -1; opacity: 0; pointer-events: none; image-rendering: pixelated; }
+canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+img.px { image-rendering: pixelated; }
+a { color: inherit; }
+.wrap { width: min(1120px, 100% - var(--pad) * 2); margin: 0 auto; }
+h1, h2, h3 { font-family: var(--px); font-weight: 700; line-height: 1.02; margin: 0; letter-spacing: -.01em; }
+h1 { font-size: clamp(50px, 8.4vw, 108px); }
+h2 { font-size: clamp(40px, 6vw, 72px); }
+h1 em, h2 em { font-style: normal; color: var(--green); }
+.lede { font-size: clamp(17px, 1.7vw, 21px); max-width: 52ch; margin: 18px 0 0; opacity: .86; }
+section { padding: clamp(84px, 12vw, 150px) 0; position: relative; }
+.night { color: var(--cream); }
+.night h2 em { color: var(--leaf); }
+.time { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; font: 500 15px var(--px); letter-spacing: .08em; text-transform: uppercase; padding: 4px 12px; border: 2px solid currentColor; border-radius: 99px; opacity: .8; }
 
-/* pixel buttons: hard shadow, press down on click */
-.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; font: 700 18px var(--px); color: #fff; background: var(--green);
-  border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); text-decoration: none; transition: transform .08s, box-shadow .08s; cursor: pointer; }
-.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
-.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+/* Pixel buttons: a hard shadow that presses down. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 26px; font: 700 19px var(--px); color: #fff; background: var(--green); border: var(--edge);
+  box-shadow: 5px 5px 0 var(--ink); text-decoration: none; cursor: pointer; transition: transform .08s, box-shadow .08s, background .15s; -webkit-tap-highlight-color: transparent; }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); background: #5cc047; }
+.btn:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
 .btn.ghost { background: var(--paper); color: var(--ink); }
+.btn.ghost:hover { background: #f0f8e8; }
 .btn.gold { background: var(--sun); color: var(--ink); }
-.btn img { width: 24px; height: 24px; }
+.btn img { width: 26px; height: 26px; }
+.sub { margin-top: 16px; font-size: 14px; opacity: .75; }
+:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+/* What a phone sees instead of a download: Kiwiti lives on computers. */
+.only-mobile { display: none !important; }
+.is-mobile .only-mobile { display: inline-flex !important; }
+.is-mobile .only-desktop { display: none !important; }
 
 /* ---------- nav ---------- */
-nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 3px solid var(--ink); }
-nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
-nav .brand { display: flex; align-items: center; gap: 8px; font: 700 22px var(--px); color: var(--ink); text-decoration: none; }
-nav .brand img { width: 32px; height: 32px; }
-nav .links { display: flex; gap: 24px; align-items: center; font: 500 16px var(--px); }
-nav .links a { color: var(--ink); text-decoration: none; }
+nav { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top); background: color-mix(in srgb, var(--sky1) 70%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-bottom: var(--edge); }
+nav .wrap { display: flex; align-items: center; gap: 18px; height: 62px; }
+.brand { display: flex; align-items: center; gap: 8px; font: 700 23px var(--px); color: var(--ink); text-decoration: none; }
+.brand img { width: 34px; height: 34px; }
+#clock { font: 500 15px var(--px); padding: 3px 10px; background: var(--ink); color: var(--cream); border-radius: 99px; font-variant-numeric: tabular-nums; min-width: 86px; text-align: center; }
+nav .links { margin-left: auto; display: flex; gap: 22px; align-items: center; font: 500 16px var(--px); }
+nav .links a:not(.btn) { color: var(--ink); text-decoration: none; }
 nav .links a:not(.btn):hover { color: var(--green-d); }
-nav .btn { padding: 7px 14px; font-size: 15px; box-shadow: 3px 3px 0 var(--ink); }
-@media (max-width: 720px) { nav .links a:not(.btn) { display: none; } }
+nav .btn { padding: 7px 15px; font-size: 16px; box-shadow: 3px 3px 0 var(--ink); }
+@media (max-width: 860px) { nav .links a:not(.btn) { display: none; } }
+.dark nav { border-bottom-color: #000; }
+.dark .brand, .dark nav .links a:not(.btn) { color: var(--cream); }
+.dark nav .links a:not(.btn):hover { color: var(--leaf); }
+.dark #clock { background: var(--cream); color: var(--ink); }
+nav, .brand, nav .links a, #clock { transition: color .4s, background .4s, border-color .4s; }
+@media (max-width: 380px) { #clock { display: none; } }
 
-/* ---------- hero: a little desktop with Kiwiti in the corner ---------- */
-.hero { padding: clamp(48px, 8vw, 96px) 0 clamp(80px, 10vw, 120px); }
-.hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(32px, 6vw, 72px); align-items: center; }
-@media (max-width: 880px) { .hero .wrap { grid-template-columns: 1fr; } }
-.hero h1 { font-size: clamp(56px, 9vw, 104px); }
-.hero h1 em { font-style: normal; color: var(--green); }
-.hero .lede { margin: 22px 0 32px; }
-.hero .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
-.hero .small { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
-.desk { position: relative; aspect-ratio: 16 / 11; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: linear-gradient(160deg, #a7d4ec, #d9eef7 55%, #f6e7c8); overflow: hidden; }
-.desk .win { position: absolute; left: 7%; top: 9%; width: 62%; height: 58%; background: #fffdf7; border: 3px solid var(--ink); box-shadow: 4px 4px 0 #1e2a1b33; }
-.desk .win .bar { height: 22px; border-bottom: 3px solid var(--ink); background: var(--paper-2); display: flex; gap: 5px; align-items: center; padding: 0 7px; }
-.desk .win .bar i { width: 8px; height: 8px; background: var(--ink); opacity: .35; }
-.desk .win .lines { padding: 14px; display: grid; gap: 9px; }
-.desk .win .lines i { height: 8px; background: #1e2a1b1a; }
-.desk .win .lines i:nth-child(2n) { width: 82%; } .desk .win .lines i:nth-child(3n) { width: 64%; }
-.desk .task { position: absolute; inset: auto 0 0 0; height: 9%; background: #1e2a1be6; }
-.desk .kiwi { position: absolute; right: 10%; bottom: 9%; width: 22%; aspect-ratio: 1; transform-origin: bottom center; }
-.desk .kiwi img { width: 100%; height: 100%; }
-.desk .pot { position: absolute; right: 33%; bottom: 9%; width: 9%; aspect-ratio: 13 / 32; }
-.desk .pot img { width: 100%; height: 100%; }
-.desk .bubble { position: absolute; right: 7%; bottom: 36%; max-width: 46%; padding: 8px 12px; background: #fff; border: 3px solid var(--ink); font: 500 clamp(12px, 1.5vw, 16px)/1.25 var(--px);
-  opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
-.desk .bubble.on { opacity: 1; transform: none; }
-.desk .bubble::after { content: ""; position: absolute; right: 26%; bottom: -12px; border: 9px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
-.desk .pill { position: absolute; right: 6%; top: 6%; display: flex; gap: 8px; align-items: center; padding: 5px 12px; background: var(--night); color: #fff; border-radius: 99px; font: 600 clamp(11px, 1.3vw, 14px) var(--sans); font-variant-numeric: tabular-nums; }
-.desk .pill b { color: var(--leaf); font-weight: 500; }
-.hop { animation: hop .5s steps(3) 2; }
-@keyframes hop { 50% { transform: translateY(-14%); } }
+/* ---------- scenes: pixel canvases in a frame ---------- */
+.scene { position: relative; border: var(--edge); box-shadow: 8px 8px 0 var(--ink); background: #222; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.scene canvas { width: 100%; height: auto; }
+.say { position: absolute; transform: translate(-50%, calc(-100% - 6px)); padding: 7px 13px; background: #fff; color: var(--ink); border: var(--edge); font: 500 clamp(13px, 1.7vw, 18px)/1.2 var(--px);
+  white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 2; }
+.say.on { opacity: 1; transform: translate(-50%, calc(-100% - 10px)); }
+.hint { position: absolute; left: 12px; top: 12px; padding: 5px 11px; background: #1e2a1bd9; color: #fff; font: 500 14px var(--px); border-radius: 99px; pointer-events: none; animation: nudge 2.6s ease-in-out 3.5s 3 both; }
+@keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(-4px); } }
 
-/* ---------- play with Kiwiti ---------- */
-.play .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
-@media (max-width: 880px) { .play .wrap { grid-template-columns: 1fr; } }
-.play .head { grid-column: 1 / -1; text-align: center; margin-bottom: 8px; }
-.play .head .lede { margin: 16px auto 0; }
-.room { position: relative; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: linear-gradient(#cfe8f4, #eef7fb 72%, #e7d6b4 72%, #d9c39a); aspect-ratio: 64 / 56; width: 100%; max-width: calc(76vh * 64 / 56); margin: 0 auto; }
-@media (max-width: 880px) { .play .room { width: min(100%, 300px); } }
-.room canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; image-rendering: pixelated; }
-.room .say { position: absolute; left: 50%; top: 3%; transform: translate(-50%, 6px); padding: 8px 14px; background: #fff; border: 3px solid var(--ink); font: 500 clamp(14px, 1.8vw, 18px)/1.2 var(--px); white-space: nowrap; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
-.room .say.on { opacity: 1; transform: translate(-50%, 0); }
-.room .hint { position: absolute; right: 10px; bottom: 8px; font: 500 13px var(--px); color: var(--ink-2); opacity: .8; }
+/* ---------- 07:00 hero ---------- */
+.hero { padding: clamp(40px, 7vw, 90px) 0 clamp(80px, 10vw, 130px); }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.hero .cta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+#hero-stage { cursor: default; }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero .copy { text-align: center; } .hero .lede { margin-inline: auto; } .hero .cta { justify-content: center; } }
+
+/* ---------- 09:00 meet him ---------- */
+.meet .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.meet .head { grid-column: 1 / -1; max-width: 760px; }
+@media (max-width: 900px) { .meet .wrap { grid-template-columns: 1fr; } }
+.room { position: relative; border: var(--edge); box-shadow: 8px 8px 0 var(--ink); background: linear-gradient(#fbe3c4, #fff4e2 72%, #e7d6b4 72%, #d9c39a); aspect-ratio: 64 / 56; width: 100%; max-width: 520px; justify-self: center; }
+.room canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.room .say { left: 50%; top: 12%; }
+.room .hint { left: auto; right: 10px; top: auto; bottom: 10px; animation: none; }
 .ctrl h3 { font-size: 18px; margin: 0 0 10px; }
 .ctrl .set { margin-bottom: 22px; }
 .ctrl .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-.ctrl button { font: 500 16px var(--px); padding: 8px 14px; border: 2px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .08s, box-shadow .08s, background .15s; }
+.ctrl button { font: 500 16px var(--px); padding: 9px 14px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .08s, box-shadow .08s, background .15s; min-height: 44px; }
 .ctrl button:hover { background: #f0f8e8; }
 .ctrl button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .ctrl button.on { background: var(--leaf); }
 .ctrl .acts button { background: var(--green); color: #fff; }
-.ctrl .acts button:hover { background: #5cc047; }
-.skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
-.skins button { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 2px 4px; font-size: 12px; }
-.skins canvas { width: 40px; height: 40px; image-rendering: pixelated; }
-.skins i { position: absolute; top: -9px; right: -6px; font: 700 11.5px var(--sans); font-variant-numeric: tabular-nums; font-style: normal; padding: 1px 5px; background: var(--sun); border: 2px solid var(--ink); }
+.skins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 360px; }
+.skins button { position: relative; display: grid; justify-items: center; gap: 2px; padding: 6px 2px 4px; font-size: 13px; }
+.skins canvas { width: 40px; height: 40px; }
+.skins i { position: absolute; top: -9px; right: -6px; font: 700 11.5px var(--sans); font-style: normal; padding: 1px 5px; background: var(--sun); border: 2px solid var(--ink); }
+.guide { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border: var(--edge); background: var(--paper); box-shadow: 6px 6px 0 var(--ink); margin-top: 18px; }
+.guide div { padding: 18px 20px; border-right: var(--edge); }
+.guide div:last-child { border-right: 0; }
+.guide b { display: block; font: 500 13px var(--px); letter-spacing: .1em; text-transform: uppercase; color: var(--green-d); }
+.guide span { font: italic 20px/1.3 var(--serif); }
+@media (max-width: 760px) { .guide { grid-template-columns: 1fr 1fr; } .guide div:nth-child(2) { border-right: 0; } .guide div:nth-child(-n+2) { border-bottom: var(--edge); } }
 
-/* ---------- story: a letter on the desk ---------- */
-.story { background: var(--paper-2); border-block: 3px solid var(--ink); }
-.story .wrap { display: grid; grid-template-columns: 300px 1fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
-@media (max-width: 880px) { .story .wrap { grid-template-columns: 1fr; } }
-.polaroid { background: #fff; padding: 14px 14px 18px; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); transform: rotate(-3deg); width: 100%; max-width: 300px; justify-self: center; margin-top: 8px; }
-.polaroid.r.in { transform: rotate(-3deg); }
-@media (max-width: 880px) { .polaroid { max-width: 230px; margin: 0 auto 8px; } }
-.polaroid .pic { aspect-ratio: 1; background: #dcd8d0; overflow: hidden; }
-.polaroid .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 45%; image-rendering: auto; }
-.polaroid p { margin: 12px 0 0; font: italic 20px var(--serif); text-align: center; color: var(--ink-2); }
-.letter { font: 400 clamp(19px, 1.9vw, 22px)/1.7 var(--serif); max-width: 60ch; }
-.letter p { margin: 0 0 1.1em; }
-.letter .first::first-letter { font: 700 3.4em/0.8 var(--px); float: left; margin: 6px 10px 0 0; color: var(--green-d); }
-.letter .sign { font-style: italic; color: var(--ink-2); }
-.letter h2 { margin-bottom: 28px; }
-
-/* ---------- why: four promises ---------- */
-.why ol { list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 3px solid var(--ink); }
-@media (max-width: 760px) { .why ol { grid-template-columns: 1fr; } }
-.why li { padding: 34px 30px 34px 0; border-bottom: 3px solid var(--ink); display: grid; grid-template-columns: 72px 1fr; gap: 18px; }
-.why li:nth-child(odd) { border-right: 3px solid var(--ink); }
-.why li:nth-child(even) { padding-left: 30px; }
-@media (max-width: 760px) { .why li:nth-child(odd) { border-right: 0; } .why li:nth-child(even) { padding-left: 0; } }
-.why .n { font: 800 52px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--green); }
-.why h3 { font-size: 26px; margin-bottom: 8px; }
-.why p { margin: 0; color: var(--ink-2); }
-
-/* ---------- garden ---------- */
-.garden { background: linear-gradient(#bfe3f3, #e3f3f9 58%, #93cf63 58%, #74b94a); border-block: 3px solid var(--ink); overflow: hidden; }
-.garden .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-@media (max-width: 880px) { .garden .wrap { grid-template-columns: 1fr; } }
-.garden .card { background: var(--paper); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: clamp(24px, 4vw, 40px); }
-.garden .card .lede { margin-top: 18px; }
-.rules { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
-.rules li { display: flex; gap: 14px; align-items: center; font-size: 16px; }
-.rules img { width: 26px; height: 64px; flex: none; }
-.grow { display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, 1.4vw, 14px); min-height: 220px; }
-.grow img { width: clamp(30px, 5.4vw, 52px); height: auto; transition: transform .3s; }
-.grow img.now { transform: translateY(-10px) scale(1.15); }
-.grow .arrow { font: 700 22px var(--px); color: var(--ink); opacity: .5; align-self: center; }
-.meadow { display: flex; justify-content: center; gap: clamp(4px, 1vw, 12px); margin-top: 30px; flex-wrap: wrap; }
-.meadow img { width: clamp(26px, 3.6vw, 39px); height: auto; animation: sway 3.2s ease-in-out infinite; transform-origin: bottom center; }
-.meadow img:nth-child(2n) { animation-delay: -1.1s; } .meadow img:nth-child(3n) { animation-delay: -2s; }
+/* ---------- 11:00 garden ---------- */
+.garden .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+@media (max-width: 900px) { .garden .wrap { grid-template-columns: 1fr; } }
+.timer { margin-top: 26px; padding: 22px; background: var(--paper); border: var(--edge); box-shadow: 6px 6px 0 var(--ink); }
+.timer .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.clock { font: 700 clamp(44px, 6vw, 60px)/1 var(--px); font-variant-numeric: tabular-nums; }
+.bar { height: 12px; margin: 14px 0 18px; border: 2px solid var(--ink); background: #eee6d2; }
+.bar i { display: block; height: 100%; width: 0; background: var(--green); transition: width .2s linear; }
+.packs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.pack { display: grid; justify-items: center; gap: 4px; padding: 8px 2px 6px; background: #fff; border: 2px solid var(--ink); font: 500 12px var(--px); color: var(--ink); cursor: pointer; transition: transform .1s, background .15s; min-height: 44px; }
+.pack canvas { width: 30px; height: auto; }
+.pack.on { background: var(--leaf); transform: translateY(-3px); box-shadow: 0 3px 0 var(--ink); }
+@media (max-width: 520px) { .packs { grid-template-columns: repeat(3, 1fr); } }
+.yours { margin-top: 30px; }
+.yours h3 { font-size: 20px; }
+.meadow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; min-height: 56px; margin-top: 12px; padding: 10px 12px 0; border-bottom: 6px solid #6fb64e; }
+.meadow canvas { height: 46px; width: auto; animation: sway 3.2s ease-in-out infinite; transform-origin: bottom center; }
+.meadow canvas:nth-child(2n) { animation-delay: -1.2s; } .meadow canvas:nth-child(3n) { animation-delay: -2.1s; }
 @keyframes sway { 50% { transform: rotate(3deg); } }
+.count { font-size: 14px; opacity: .75; margin: 8px 0 0; }
 
-/* ---------- toolbox ---------- */
-.tools .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 72px); align-items: center; }
-@media (max-width: 880px) { .tools .wrap { grid-template-columns: 1fr; } }
-.shot { width: 100%; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); display: block; background: #222; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
-.chips span { padding: 6px 12px; border: 2px solid var(--ink); background: #fff; font: 500 15px var(--px); }
-.keys { margin-top: 26px; display: grid; gap: 10px; font-size: 16px; color: var(--ink-2); }
+/* ---------- 14:00 this is fine ---------- */
+.fine .wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.fine .stage { order: 2; }
+@media (max-width: 900px) { .fine .wrap { grid-template-columns: 1fr; } .fine .stage { order: 0; } }
+.tasks { list-style: none; padding: 0; margin: 24px 0 14px; display: grid; gap: 8px; }
+.task { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); font: 16px var(--sans); color: var(--ink); text-align: left; cursor: pointer; min-height: 48px; }
+.task i { width: 20px; height: 20px; border: 2px solid var(--ink); flex: none; background: #fff; }
+.task.done i { background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M1 4h1v1h1v1h1V5h1V4h1V3h1V2H6v1H5v1H4v1H3V4H2V3H1z'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.task.done span { text-decoration: line-through; opacity: .55; }
+.task em { margin-left: auto; font: 500 12px var(--px); font-style: normal; color: #fff; background: #c8401f; padding: 2px 8px; }
+.note { font: 500 18px var(--px); margin: 14px 0 0; }
+
+/* ---------- 16:00 toolbox ---------- */
+.tools .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+.tool { background: var(--paper); border: var(--edge); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; }
+.tool img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: var(--edge); display: block; background: #2a2a2a; }
+.tool div { padding: 16px 18px 18px; }
+.tool h3 { font-size: 22px; margin-bottom: 4px; }
+.tool p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.chips span { padding: 6px 12px; border: 2px solid var(--ink); background: var(--paper); font: 500 15px var(--px); }
+.keys { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15.5px; }
 kbd { font: 500 14px var(--px); padding: 2px 7px; border: 2px solid var(--ink); border-bottom-width: 4px; background: #fff; color: var(--ink); }
+@media (max-width: 900px) {
+  .tools .cards { grid-auto-flow: column; grid-auto-columns: min(78%, 340px); grid-template-columns: none; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px var(--pad) 18px; margin-inline: calc(var(--pad) * -1); scrollbar-width: none; }
+  .tools .cards::-webkit-scrollbar { display: none; }
+  .tool { scroll-snap-align: center; }
+}
 
+/* ---------- 18:00 looks ---------- */
+.boutique { background: #120d08e6; color: var(--cream); border: var(--edge); box-shadow: 10px 10px 0 var(--ink); padding: clamp(24px, 4vw, 48px); display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+@media (max-width: 900px) { .boutique { grid-template-columns: 1fr; } }
+.boutique h2 em { background: linear-gradient(90deg, #ffe28a, #f2b544, #fff3c4, #f2b544); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.boutique .lede { color: var(--cream-2); opacity: 1; }
+.boutique .scene { box-shadow: 6px 6px 0 #000; border-color: #000; }
+.looktabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 26px 0 18px; }
+.looktabs button { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; background: #ffffff0d; border: 2px solid #ffffff2a; color: var(--cream); font: 500 14px var(--px); cursor: pointer; transition: border-color .15s, background .15s, transform .1s; min-height: 44px; }
+.looktabs button canvas { width: 36px; height: 36px; }
+.looktabs button b { font: 800 13px var(--sans); color: var(--sun); }
+.looktabs button[aria-selected="true"] { border-color: var(--sun); background: #f2b5441f; transform: translateY(-3px); }
+[data-info] h3 { font-size: 30px; }
+[data-info] p { margin: 8px 0 0; color: var(--cream-2); }
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; counter-reset: s; grid-column: 1 / -1; }
+@media (max-width: 760px) { .how { grid-template-columns: 1fr; } }
+.how div { padding: 16px 0 0; border-top: 3px solid var(--sun); }
+.how b { display: block; font: 700 19px var(--px); margin-bottom: 4px; }
+.how b::before { counter-increment: s; content: counter(s) ". "; color: var(--sun); }
+.how p { margin: 0; color: var(--cream-2); font-size: 15.5px; }
+.boutique .row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: 8px; }
+.boutique .fine { font-size: 14px; color: #a99f88; }
+.heart { display: inline-flex; gap: 10px; align-items: center; font-size: 15px; color: var(--cream-2); }
+.heart img { width: 18px; }
 
-/* ---------- looks: the boutique ---------- */
-.looks { background: radial-gradient(ellipse at 50% 0%, #2b2617, var(--night) 70%); color: #f3ecd9; border-block: 3px solid var(--ink); }
-.looks .kick { color: var(--sun); }
-.looks .lede { color: #c9c0aa; }
-.looks h2 em { font-style: normal; background: linear-gradient(90deg, #ffe28a, #f2b544, #fff3c4, #f2b544); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 56px; }
-@media (max-width: 880px) { .shelf { grid-template-columns: repeat(2, 1fr); } }
-.look { position: relative; text-align: center; padding: 26px 16px 22px; border: 2px solid #ffffff22; background: linear-gradient(#ffffff0a, #ffffff03); transition: transform .2s, border-color .2s; }
-.look:hover { transform: translateY(-6px); border-color: #f2b54499; }
-.look .stage { height: 170px; display: grid; place-items: end center; position: relative; }
-.look .stage img { width: 120px; height: auto; position: relative; z-index: 1; }
-.look .stage::after { content: ""; position: absolute; bottom: -6px; left: 50%; width: 120px; height: 14px; transform: translateX(-50%); background: radial-gradient(#000a, transparent 70%); }
-.look h3 { font-size: 24px; margin-top: 18px; }
-.look .price { font: 800 22px var(--sans); font-variant-numeric: tabular-nums; color: var(--sun); margin: 4px 0 10px; }
-.look p { margin: 0; font-size: 14.5px; color: #c9c0aa; }
-.look.silver .stage img { filter: drop-shadow(0 0 10px #dfe8ff88); }
-.look.golden .stage img { filter: drop-shadow(0 0 14px #ffd76caa); }
-.look.diamond { border-color: #9be7ff55; }
-.look.diamond .stage img { animation: prism 4s linear infinite; }
-@keyframes prism { 0%, 100% { filter: drop-shadow(0 0 14px #9be7ffaa); } 33% { filter: drop-shadow(0 0 14px #ffb3f0aa); } 66% { filter: drop-shadow(0 0 14px #fff3a0aa); } }
-.look .tag { position: absolute; top: 10px; right: 10px; font: 500 12px var(--px); padding: 2px 8px; background: var(--sun); color: var(--ink); }
-.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 56px; counter-reset: s; }
-@media (max-width: 880px) { .how { grid-template-columns: 1fr; } }
-.how div { padding: 22px; border-top: 3px solid var(--sun); }
-.how b { display: block; font: 700 20px var(--px); margin-bottom: 6px; color: #fff; }
-.how b::before { counter-increment: s; content: counter(s) ". "; font-family: var(--sans); font-weight: 800; color: var(--sun); }
-.how p { margin: 0; color: #c9c0aa; font-size: 16px; }
-.looks .row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 40px; }
-.looks .fine { font-size: 14px; color: #9c937f; }
-.heart { display: inline-flex; align-items: center; gap: 10px; margin-top: 26px; font-size: 15px; color: #c9c0aa; }
-.heart img { width: 20px; height: auto; }
+/* ---------- 21:00 story ---------- */
+.story .wrap { display: grid; grid-template-columns: 300px 1fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+@media (max-width: 900px) { .story .wrap { grid-template-columns: 1fr; } }
+.polaroid { background: #fff; padding: 14px 14px 18px; border: var(--edge); box-shadow: 8px 8px 0 #000; transform: rotate(-3deg); width: 100%; max-width: 300px; justify-self: center; color: var(--ink); }
+.polaroid .pic { aspect-ratio: 1; background: #dcd8d0; overflow: hidden; }
+.polaroid img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 45%; }
+.polaroid p { margin: 12px 0 0; font: italic 20px var(--serif); text-align: center; color: var(--ink-2); }
+@media (max-width: 900px) { .polaroid { max-width: 240px; } }
+.letter { font: 400 clamp(19px, 1.9vw, 22px)/1.7 var(--serif); max-width: 60ch; }
+.letter p { margin: 0 0 1.1em; opacity: .92; }
+.letter h2 { margin-bottom: 26px; }
+.letter .sign { font-style: italic; opacity: .7; }
 
-/* ---------- download ---------- */
+/* ---------- 23:58 goodnight and download ---------- */
 .get { text-align: center; }
-.get .bird { width: 128px; height: 128px; }
-.get .lede { margin: 16px auto 34px; }
-.get .meta { margin-top: 16px; font-size: 14px; color: var(--ink-2); }
-.dls { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; }
-.dls .meta a { color: inherit; }
-.mac { max-width: 720px; margin: 56px auto 0; text-align: left; padding: 26px 28px; background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-.mac h3 { font: 700 24px var(--px); margin: 0 0 8px; }
-.mac p { margin: 0 0 10px; color: var(--ink-2); }
-.mac ol { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 6px; }
-.mac .fine { font-size: 14px; }
-.mac code { font-size: 13px; background: var(--paper); padding: 1px 5px; border: 1px solid var(--paper-2); user-select: all; }
+.get .scene { max-width: 820px; margin: 0 auto 56px; border-color: #000; box-shadow: 8px 8px 0 #000; }
+.get .lede { margin: 16px auto 0; color: var(--cream-2); opacity: 1; }
+.dls { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+.dls .meta { margin-top: 12px; font-size: 14px; color: var(--cream-2); }
+.get .btn { box-shadow: 5px 5px 0 #000; border-color: #000; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 64px; text-align: left; }
+@media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
+.steps div { padding: 22px; background: #ffffff0d; border: 2px solid #ffffff26; }
+.steps b { display: block; font: 700 20px var(--px); margin-bottom: 6px; }
+.steps .num { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 10px; background: var(--sun); color: var(--ink); font: 800 16px var(--sans); }
+.steps p { margin: 0; font-size: 15.5px; color: var(--cream-2); }
+.steps kbd { color: var(--ink); }
+.macnote { max-width: 760px; margin: 40px auto 0; text-align: left; background: #ffffff0d; border: 2px solid #ffffff26; }
+.macnote summary { cursor: pointer; padding: 16px 20px; font: 700 18px var(--px); list-style: none; display: flex; justify-content: space-between; }
+.macnote summary::-webkit-details-marker { display: none; }
+.macnote summary::after { content: "+"; }
+.macnote[open] summary::after { content: "-"; }
+.macnote div { padding: 0 20px 18px; color: var(--cream-2); font-size: 15.5px; }
+.macnote ol { padding-left: 20px; display: grid; gap: 6px; }
+.macnote code { font-size: 13px; background: #00000055; padding: 1px 5px; user-select: all; }
+.phone-card { display: none; max-width: 520px; margin: 30px auto 0; padding: 20px; background: #ffffff0d; border: 2px solid #ffffff26; color: var(--cream-2); }
+.is-mobile .phone-card { display: block; }
 
-/* ---------- help ---------- */
+/* ---------- FAQ and help ---------- */
+.faq { padding: 60px 0 90px; }
+.qs { max-width: 780px; margin-top: 26px; display: grid; gap: 10px; }
+.qs details { background: #ffffff0d; border: 2px solid #ffffff26; }
+.qs summary { cursor: pointer; padding: 15px 18px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.qs summary::-webkit-details-marker { display: none; }
+.qs summary::after { content: "+"; font-weight: 700; }
+.qs details[open] summary::after { content: "-"; }
+.qs details p { margin: 0; padding: 0 18px 16px; color: var(--cream-2); }
+.qs a { color: var(--leaf); }
 .help { padding-top: 0; }
-.help .lede { margin: 14px 0 30px; }
-.help .card { background: var(--paper); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: clamp(20px, 4vw, 36px); max-width: 820px; }
+.help .lede { color: var(--cream-2); opacity: 1; margin-bottom: 26px; }
+.help .card { background: var(--paper); color: var(--ink); border: 3px solid #000; box-shadow: 8px 8px 0 #000; padding: clamp(20px, 4vw, 36px); max-width: 820px; }
 .help form { display: grid; gap: 14px; }
 .help .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 640px) { .help .row2 { grid-template-columns: 1fr; } }
 .help label { display: grid; gap: 6px; font: 500 15px var(--px); }
-.help input, .help select, .help textarea { font: 16px inherit; font-family: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); padding: 11px 12px; border-radius: 0; width: 100%; box-sizing: border-box; }
+.help input, .help select, .help textarea { font: 16px var(--sans); color: var(--ink); background: #fff; border: 2px solid var(--ink); padding: 11px 12px; border-radius: 0; width: 100%; }
 .help textarea { min-height: 140px; resize: vertical; }
 .help input:focus, .help select:focus, .help textarea:focus { outline: none; box-shadow: 4px 4px 0 var(--leaf); }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -241,86 +286,111 @@ kbd { font: 500 14px var(--px); padding: 2px 7px; border: 2px solid var(--ink); 
 .msg.bad { color: #b3332c; }
 .sent { text-align: center; padding: 30px 10px; }
 .sent h3 { font: 700 28px var(--px); margin: 8px 0; }
-.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 64px; text-align: left; }
-@media (max-width: 880px) { .steps { grid-template-columns: 1fr; } }
-.steps div { padding: 22px; background: #fff; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-.steps > div > b { display: block; font: 700 20px var(--px); margin-bottom: 6px; }
-.steps .num { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 10px; background: var(--sun); border: 2px solid var(--ink); font: 800 16px var(--sans); vertical-align: 2px; }
-.steps p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
-footer { border-top: 3px solid var(--ink); padding: 34px 0 44px; font-size: 14px; color: var(--ink-2); }
+footer { border-top: 3px solid #000; padding: 34px 0 calc(44px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--cream-2); }
 footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.is-mobile footer { padding-bottom: 110px; }
 
-/* scroll reveals */
-.r { opacity: 0; transform: translateY(18px); transition: opacity .7s, transform .7s; }
+/* ---------- the pay-what-you-want sheet ---------- */
+#pay { width: min(520px, 100% - 24px); max-height: calc(100% - 24px); padding: 0; border: var(--edge); box-shadow: 10px 10px 0 var(--ink); background: var(--paper); color: var(--ink); overflow: auto; }
+#pay::backdrop { background: #0b0f1fb3; backdrop-filter: blur(3px); }
+#pay[open] { animation: rise .25s cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
+#pay .in { padding: 28px clamp(20px, 5vw, 34px) 26px; }
+#pay .x { position: absolute; right: 10px; top: 8px; width: 44px; height: 44px; border: 0; background: none; font: 700 26px var(--px); cursor: pointer; color: var(--ink); }
+#pay .hd { display: flex; gap: 14px; align-items: center; }
+#pay .hd canvas { width: 80px; height: 80px; flex: none; }
+#pay h3 { font-size: 30px; }
+#pay .hd p { margin: 4px 0 0; color: var(--ink-2); font-size: 15.5px; }
+.osrow { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 20px 0 16px; border: 2px solid var(--ink); }
+.osrow button { padding: 10px; font: 500 15px var(--px); border: 0; background: #fff; color: var(--ink); cursor: pointer; min-height: 44px; }
+.osrow button + button { border-left: 2px solid var(--ink); }
+.osrow button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+.amts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.amts button, .amts label { padding: 12px 4px; font: 700 18px var(--sans); border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); text-align: center; min-height: 48px; transition: transform .08s, background .15s; }
+.amts button.on { background: var(--leaf); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.amts label { grid-column: span 2; display: flex; align-items: center; gap: 4px; padding: 0 12px; cursor: text; }
+.amts input { width: 100%; border: 0; font: 700 18px var(--sans); background: none; color: var(--ink); outline: none; min-width: 0; }
+.what { min-height: 3.2em; margin: 16px 0 18px; font: italic 18px/1.45 var(--serif); }
+#pay [data-pay] { width: 100%; }
+#pay .fine { font-size: 13.5px; color: var(--ink-2); margin: 14px 0 0; }
+#pay[data-skin="silver"] .hd canvas { filter: drop-shadow(0 0 8px #c8d6ff); }
+#pay[data-skin="golden"] .hd canvas { filter: drop-shadow(0 0 10px #ffd76c); }
+#pay[data-skin="diamond"] .hd canvas { animation: prism 3s linear infinite; }
+@keyframes prism { 0%, 100% { filter: drop-shadow(0 0 10px #9be7ff); } 33% { filter: drop-shadow(0 0 10px #ffb3f0); } 66% { filter: drop-shadow(0 0 10px #fff3a0); } }
+.step2 ol { padding-left: 20px; display: grid; gap: 8px; color: var(--ink-2); }
+.step2 .thanks { padding: 12px 14px; background: #fff3d6; border: 2px solid var(--ink); }
+
+/* The phone bar and the toast. */
+#phonebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: none; align-items: center; gap: 12px; padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--cream); font: 500 15px var(--px); transform: translateY(110%); transition: transform .3s; }
+.is-mobile #phonebar { display: flex; }
+#phonebar.on { transform: none; }
+#phonebar img { width: 32px; height: 32px; }
+#phonebar span { flex: 1; line-height: 1.25; }
+#phonebar .btn { padding: 9px 14px; font-size: 15px; box-shadow: 3px 3px 0 #000; border-color: #000; }
+#toast { position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom)); z-index: 40; transform: translate(-50%, 20px); opacity: 0; padding: 12px 18px; background: var(--paper); color: var(--ink); border: var(--edge); box-shadow: 4px 4px 0 var(--ink); font: 500 15px var(--px); transition: .25s; pointer-events: none; width: max-content; max-width: calc(100% - 32px); }
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* Scroll reveals. */
+.r { opacity: 0; transform: translateY(20px); transition: opacity .7s, transform .7s; }
 .r.in { opacity: 1; transform: none; }
-.r.d1 { transition-delay: .08s; } .r.d2 { transition-delay: .16s; } .r.d3 { transition-delay: .24s; }
-@media (prefers-reduced-motion: reduce) { .r { opacity: 1; transform: none; transition: none; } .meadow img, .look.diamond .stage img { animation: none; } }
-/* FAQ */
-.faq { padding: 80px 0; }
-.faq .qs { max-width: 760px; margin-top: 26px; display: grid; gap: 12px; }
-.faq details { background: #fff; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-.faq summary { cursor: pointer; padding: 14px 18px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; font-weight: 700; }
-.faq details[open] summary::after { content: "–"; }
-.faq details p { margin: 0; padding: 0 18px 16px; color: var(--ink-2); }
-.faq summary:focus-visible { outline: 3px solid var(--green, #3f9a36); outline-offset: 3px; }
+.d1 { transition-delay: .08s; } .d2 { transition-delay: .16s; } .d3 { transition-delay: .24s; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .r { opacity: 1; transform: none; transition: none; } .meadow canvas, .hint { animation: none; } #pay[open] { animation: none; } }
+/* Big screens: give the scenes room. */
+@media (min-width: 1500px) { .wrap { width: min(1280px, 100% - 80px); } }
 </style>
 </head>
 <body>
+<canvas id="stars" aria-hidden="true"></canvas>
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#top"><img class="px" src="img/rest.png" alt=""> Kiwiti</a>
+    <a class="brand" href="#top"><img class="px" src="img/look.png" alt=""> Kiwiti</a>
+    <span id="clock" title="Scroll to pass the day">7:00 AM</span>
     <div class="links">
-      <a href="#play">Play</a>
-      <a href="#story">Story</a>
-      <a href="#why">Why Kiwiti</a>
+      <a href="#meet">Meet him</a>
       <a href="#garden">Garden</a>
       <a href="#looks">Looks</a>
-      <a href="#faq">FAQ</a>
-      <a href="#help">Help</a>
-      <a class="btn" href="#download">Download</a>
+      <a href="#story">Story</a>
+      <a class="btn only-desktop" href="#download" data-get>Download</a>
+      <a class="btn only-mobile" href="#download" data-share>Send link</a>
     </div>
   </div>
 </nav>
 
-<!-- ============ Hero ============ -->
+<!-- ============ 7:00 AM: Someone's moving in ============ -->
 <header class="hero" id="top">
   <div class="wrap">
-    <div>
-      <div class="kick">Kiwiti · Your desk buddy</div>
-      <h1>Meet <em>Kiwiti.</em></h1>
-      <p class="lede">A little green bird who lives in the corner of your screen. He keeps you company, keeps you focused, and never gets in your way.</p>
-      <div class="row">
-        <a class="btn" href="#download"><img class="px" src="img/happy.png" alt=""> Download Kiwiti</a>
-        <a class="btn ghost" href="#play">Play with him</a>
+    <div class="copy">
+      <div class="time">7:00 AM · Day one</div>
+      <h1>Someone's<br>moving <em>in.</em></h1>
+      <p class="lede">Kiwiti is a tiny pixel bird who lives on your desktop. He keeps you company, grows a garden while you focus, and never gets in your way.</p>
+      <div class="cta">
+        <a class="btn only-desktop" href="#download" data-get><img class="px" src="img/happy.png" alt=""> Download free</a>
+        <a class="btn only-mobile" href="#download" data-share><img class="px" src="img/happy.png" alt=""> Send it to my computer</a>
+        <a class="btn ghost" href="#meet">Meet him first</a>
       </div>
-      <p class="small">Windows 10 and 11 · Free · Works offline · No account</p>
+      <p class="sub only-desktop">Windows 10 and 11 · Mac beta · No account · Works offline</p>
+      <p class="sub only-mobile">Kiwiti lives on computers. Windows, and Mac in beta.</p>
     </div>
-    <div class="desk" aria-label="Kiwiti sitting in the corner of a Windows desktop">
-      <div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="lines"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-      <div class="pill" id="pill">Focus <b id="clock">24:59</b></div>
-      <div class="pot px"><img id="pot" src="img/grow-pot.png" alt=""></div>
-      <div class="kiwi px" id="kiwi"><img id="bird" src="img/rest.png" alt="Kiwiti"></div>
-      <div class="bubble" id="bubble">One more page?</div>
-      <div class="task"></div>
+    <div class="scene" id="hero-stage">
+      <canvas aria-label="A desktop. A moving box shakes, and Kiwiti hops out. You can pet him, or pick him up and throw him."></canvas>
+      <span class="hint">Psst. You can pick him up and throw him.</span>
     </div>
   </div>
 </header>
 
-<!-- ============ Play ============ -->
-<section class="play" id="play">
-  <div class="wrap">
+<!-- ============ 9:00 AM: Oh. Hi. ============ -->
+<section class="meet" id="meet">
+  <div class="wrap" id="play">
     <div class="head">
-      <div class="kick r">Go on, try him</div>
-      <h2 class="r d1">Play with Kiwiti.</h2>
-      <p class="lede r d2">This is the real Kiwiti, running right here on the page. Click him, feed him, dress him up. He does all of this on your desktop too, and plenty more you'll find on your own.</p>
+      <div class="time r">9:00 AM</div>
+      <h2 class="r d1">Oh. Hi.<br>Meet your <em>roommate.</em></h2>
+      <p class="lede r d2">This is the real Kiwiti, running right here. Poke him, feed him, put a hat on him. On your desktop he does all of this on his own, and plenty you'll only find by living with him.</p>
     </div>
     <div class="room r">
-      <canvas aria-label="Kiwiti. Click to pet him."></canvas>
+      <canvas aria-label="Kiwiti on his perch. Click to pet him."></canvas>
       <div class="say"></div>
-      <span class="hint">Click him</span>
+      <span class="hint">Tap him</span>
     </div>
     <div class="ctrl r d1">
       <div class="set"><h3>Moves</h3><div class="btns acts">
@@ -331,142 +401,191 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
         <button data-hat="none" class="on">None</button><button data-hat="grad">Grad cap</button><button data-hat="night">Nightcap</button><button data-hat="straw">Straw hat</button><button data-hat="phones">Headphones</button><button data-specs>Glasses</button>
       </div></div>
       <div class="set"><h3>Colours</h3><div class="skins">
-        <button data-skin="green" class="on"><canvas></canvas>Green</button>
-        <button data-skin="silver"><i>$10</i><canvas></canvas>Silver</button><button data-skin="golden"><i>$50</i><canvas></canvas>Golden</button><button data-skin="diamond"><i>$100</i><canvas></canvas>Diamond</button>
+        <button data-skin="green" class="on"><canvas></canvas>Green</button><button data-skin="silver"><i>$10</i><canvas></canvas>Silver</button><button data-skin="golden"><i>$50</i><canvas></canvas>Golden</button><button data-skin="diamond"><i>$100</i><canvas></canvas>Diamond</button>
       </div></div>
+    </div>
+    <div class="guide r">
+      <div><b>Height</b><span>24 pixels. Attitude: much bigger.</span></div>
+      <div><b>Diet</b><span>Apples. Too many apples.</span></div>
+      <div><b>Habitat</b><span>The bottom of your screen.</span></div>
+      <div><b>Dislikes</b><span>Being thrown. He remembers.</span></div>
     </div>
   </div>
 </section>
 
-<!-- ============ Story ============ -->
-<section class="story" id="story">
+<!-- ============ 11:00 AM: Focus grows flowers ============ -->
+<section class="garden" id="garden">
   <div class="wrap">
-    <div class="polaroid r"><div class="pic"><img src="img/kiwi-real.jpg" alt="The real Kiwiti" width="700" height="805" loading="lazy"></div><p>Kiwiti, who started it all</p></div>
+    <div class="scene stage r">
+      <canvas aria-label="Kiwiti in a straw hat beside a flower pot. Start the focus timer and he waters it while it grows."></canvas>
+    </div>
+    <div>
+      <div class="time r">11:00 AM</div>
+      <h2 class="r d1">Focus.<br>Something's <em>growing.</em></h2>
+      <p class="lede r d2">Start a focus timer and he puts on his straw hat, plants a seed and waters it while you work. Finish, and it blooms. Quit early, and it wilts, and he cries a little. He gets over it.</p>
+      <div class="timer r d2">
+        <div class="packs" aria-label="Pick a seed"></div>
+        <div class="bar"><i></i></div>
+        <div class="top">
+          <div class="clock" aria-live="off">25:00</div>
+          <div><button class="btn" data-go>Start focus</button><button class="btn ghost" data-quit hidden>Give up</button></div>
+        </div>
+        <p class="count" style="margin-top:12px">25 minutes, sped up to 14 seconds. In the app they're real minutes.</p>
+      </div>
+      <div class="yours r">
+        <h3>Your garden</h3>
+        <div class="meadow" aria-label="Flowers you grew on this page"></div>
+        <p class="count"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2:00 PM: This is fine ============ -->
+<section class="fine" id="fine">
+  <div class="wrap">
+    <div class="scene stage r">
+      <canvas aria-label="Kiwiti sipping coffee in a room. The more tasks are overdue, the bigger the fire around him."></canvas>
+    </div>
+    <div>
+      <div class="time r">2:00 PM</div>
+      <h2 class="r d1">3 tasks overdue.<br>He's <em>handling it.</em></h2>
+      <p class="lede r d2">Kiwiti keeps your tasks, timers and reminders. Let three slip and, well. He stays calm. Tick them off to put it out.</p>
+      <ul class="tasks r d2" aria-label="Tasks"></ul>
+      <button class="btn ghost r d3" data-add>Add one you're avoiding</button>
+      <p class="note r d3" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4:00 PM: The toolbox ============ -->
+<section class="tools" id="tools">
+  <div class="wrap">
+    <div class="time r">4:00 PM</div>
+    <h2 class="r d1">Everything you'd open<br>ten apps <em>for.</em></h2>
+    <p class="lede r d2">One shortcut opens his toolbox. Made for long study days, and light enough for a thin laptop.</p>
+    <div class="cards">
+      <article class="tool r"><img src="img/tool-focus.png" alt="Focus timers in Kiwiti" loading="lazy"><div><h3>Focus</h3><p>Pomodoro or count up, with streaks and a garden that grows with you.</p></div></article>
+      <article class="tool r d1"><img src="img/tool-pdf.png" alt="The PDF reader" loading="lazy"><div><h3>Read</h3><p>A PDF reader with real page numbers, highlights and your place saved.</p></div></article>
+      <article class="tool r d2"><img src="img/tool-timer.png" alt="Timers" loading="lazy"><div><h3>Timers</h3><p>As many as you need, each with a name. He tells you when they're up.</p></div></article>
+      <article class="tool r"><img src="img/tool-sounds.png" alt="Ambient sounds" loading="lazy"><div><h3>Sounds</h3><p>Rain, cafe, fire and more. Play your own music and he puts on headphones.</p></div></article>
+      <article class="tool r d1"><img src="img/tool-calendar.png" alt="The calendar" loading="lazy"><div><h3>Plan</h3><p>Tasks and a calendar, right where you work. Overdue ones get... warm.</p></div></article>
+      <article class="tool r d2"><img src="img/teaser-1.jpg" alt="Kiwiti on a desktop" loading="lazy"><div><h3>Stays out of the way</h3><p>Clicks go straight through him. He steps aside for videos, games and calls.</p></div></article>
+    </div>
+    <div class="chips r"><span>Pomodoro</span><span>Count up</span><span>Garden</span><span>Timers</span><span>Tasks</span><span>Flashcards</span><span>PDF reader</span><span>Swoop search</span><span>Snips and pins</span><span>Ambient sounds</span><span>Night light</span><span>Calendar</span></div>
+    <div class="keys r only-desktop">
+      <div><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> &nbsp;opens the toolbox</div>
+      <div><kbd>Alt</kbd> <kbd>Space</kbd> &nbsp;finds apps, files and books</div>
+      <div><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>S</kbd> &nbsp;snips the screen</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6:00 PM: Golden hour, the looks ============ -->
+<section class="looks" id="looks">
+  <div class="wrap">
+    <div class="boutique">
+      <div>
+        <div class="time r" style="color:var(--sun)">6:00 PM · Golden hour</div>
+        <h2 class="r d1">Main character <em>energy.</em></h2>
+        <p class="lede r d2">Every feature is free, for everyone. If he helps you, chip in and he thanks you with a new look, drawn pixel by pixel with its own moves.</p>
+        <div class="looktabs" role="tablist">
+          <button role="tab" data-look><canvas></canvas>Green<b>Free</b></button>
+          <button role="tab" data-look><canvas></canvas>Silver<b>$10</b></button>
+          <button role="tab" data-look><canvas></canvas>Golden<b>$50</b></button>
+          <button role="tab" data-look><canvas></canvas>Diamond<b>$100</b></button>
+        </div>
+        <div data-info><h3>Green.</h3><p>The classic. Everyone gets him, and he's perfect.</p></div>
+        <div data-info hidden><h3>Silver. Quietly shiny.</h3><p>A soft shimmer that runs over his feathers.</p></div>
+        <div data-info hidden><h3>Golden. Elegant, obviously.</h3><p>A gilded perch, sparkles, a cane twirl, coin flips and gold bars.</p></div>
+        <div data-info hidden><h3>Diamond. The star of the show.</h3><p>A crown, a crystal perch, a prism glow and diamond rain. Every look included. One photo, please.</p></div>
+      </div>
+      <div class="scene stage r d1"><canvas aria-label="Kiwiti on a runway, wearing the look you picked."></canvas></div>
+      <div class="how">
+        <div class="r"><b>Chip in on Ko-fi</b><p>Any amount, any time: when you download, or later from Settings, Support.</p></div>
+        <div class="r d1"><b>Check your inbox</b><p>Your thank-you code arrives by email. Donations add up over time.</p></div>
+        <div class="r d2"><b>He dresses up</b><p>In Kiwiti, open Settings, Support, Have a code? Paste it, and he changes.</p></div>
+      </div>
+      <div class="row r">
+        <a class="btn gold" href="https://ko-fi.com/kiwiti" target="_blank" rel="noopener">Support on Ko-fi</a>
+        <span class="heart"><img class="px" src="img/flower-heartbloom.png" alt="">Any amount from $1 unlocks the Heartbloom flower.</span>
+        <span class="fine">Changed your mind? Refunds within 7 days.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9:00 PM: Where he came from ============ -->
+<section class="story night" id="story">
+  <div class="wrap">
+    <div class="polaroid r"><div class="pic"><img src="img/kiwi-real.jpg" alt="The real Kiwiti, a green bird" width="700" height="805" loading="lazy"></div><p>The real Kiwiti</p></div>
     <div class="letter">
-      <div class="kick r">Where he came from</div>
-      <h2 class="r d1">A med student and a green bird.</h2>
-      <p class="first r d1">I'm a medical student. That means long nights, a lot of PDFs, and a laptop that already has too much open. On my desk there's a small green bird called Kiwiti, and he's the best study partner I've had. He doesn't help with pharmacology, but he makes the room feel less empty at 2 AM.</p>
-      <p class="r d2">I wanted everyone to have that: a little pet on the screen that's good company and actually useful. Something that times your focus, finds your files and opens your books. Something that feels smooth and friendly instead of another heavy app with a subscription.</p>
-      <p class="r d2">I'm not a programmer, so I built him with Claude, an AI by Anthropic, as my engineer. I designed every feature, tested every build on my own desk and decided what ships and what gets cut. Kiwiti is drawn pixel by pixel in code, and there's no AI inside the app: he works offline and keeps nothing but what's on your computer.</p>
-      <p class="r d2">He naps when you're away, dances when your music changes, and grows a flower with you every time you focus. He's light enough for the thin laptop I study on, and he's free.</p>
+      <div class="time r">9:00 PM</div>
+      <h2 class="r d1">A med student and a <em>green bird.</em></h2>
+      <p class="r d1">I'm a medical student. That means long nights, a lot of PDFs, and a laptop that already has too much open. On my desk there's a small green bird called Kiwiti, and he's the best study partner I've had. He doesn't help with pharmacology, but he makes the room feel less empty at 2 AM.</p>
+      <p class="r d2">I wanted everyone to have that: a little pet on the screen that's good company and actually useful. Something that times your focus, finds your files and opens your books, and feels friendly instead of like another heavy app with a subscription.</p>
+      <p class="r d2">I'm not a programmer, so I built him with Claude, an AI by Anthropic, as my engineer. I designed every feature, tested every build on my own desk and decided what ships. He's drawn pixel by pixel in code, there's no AI inside him, and he keeps nothing but what's on your computer.</p>
       <p class="sign r d3">Kiwiti's human</p>
     </div>
   </div>
 </section>
 
-<!-- ============ Why ============ -->
-<section class="why" id="why">
+<!-- ============ 11:58 PM: Goodnight, and bring him home ============ -->
+<section class="get night" id="download">
   <div class="wrap">
-    <div class="kick r">Why Kiwiti</div>
-    <h2 class="r d1">Small bird.<br>Big help.</h2>
-    <ol>
-      <li class="r"><div class="n">01</div><div><h3>Light on your laptop</h3><p>One small app sits quietly in a corner, and the clicks around him go straight through to your windows. Built to run comfortably on a thin laptop, all day.</p></div></li>
-      <li class="r d1"><div class="n">02</div><div><h3>Everything in one place</h3><p>Pomodoro, timers, tasks, flashcards, a PDF reader, Swoop search, snips and sounds. Each one is a shortcut away, so you can close ten other apps.</p></div></li>
-      <li class="r"><div class="n">03</div><div><h3>Free and private</h3><p>No account, no subscription, no ads. Your notes and files stay on your computer, and he works with the Wi-Fi off.</p></div></li>
-      <li class="r d1"><div class="n">04</div><div><h3>A pet, not a widget</h3><p>He naps, reads, eats apples, says hi when you're back and cries when your flower dies. You'll feel bad closing him.</p></div></li>
-    </ol>
-  </div>
-</section>
-
-<!-- ============ Garden ============ -->
-<section class="garden" id="garden">
-  <div class="wrap">
-    <div class="card r">
-      <div class="kick">New in 0.5 · The focus garden</div>
-      <h2>Focus grows flowers.</h2>
-      <p class="lede">Start a Pomodoro or Count up and Kiwiti puts on his straw hat, plants a seed and waters it while you work. Every session you finish adds a flower to your garden.</p>
-      <ul class="rules">
-        <li><img class="px" src="img/grow-5.png" alt="">Finish the session and it blooms.</li>
-        <li><img class="px" src="img/grow-dead.png" alt="">Quit early and it withers, and Kiwiti cries a little.</li>
-      </ul>
+    <div class="time r">11:58 PM</div>
+    <div class="scene r d1" id="night-stage"><canvas aria-label="Night in the garden. Kiwiti sleeps on his perch in a nightcap, next to the flowers you grew."></canvas></div>
+    <h2 class="r d1">Goodnight from<br>the <em>garden.</em></h2>
+    <p class="lede r d2">He'll be in the corner of your screen tomorrow morning. Free, forever. Pay what you want, if you want.</p>
+    <div class="dls r d3 only-desktop">
+      <div><a class="btn" href="#" data-get="win">Download for Windows</a><div class="meta" data-version>Windows 10 and 11</div></div>
+      <div><a class="btn ghost" href="#" data-get="mac">Mac (beta)</a><div class="meta">macOS 11 or newer</div></div>
     </div>
-    <div class="r d2">
-      <div class="grow px" id="grow">
-        <img src="img/grow-0.png" alt="Seed"><img src="img/grow-1.png" alt="Sprout"><img src="img/grow-2.png" alt="Leaves"><img src="img/grow-3.png" alt="Bud"><img src="img/grow-4.png" alt="Opening"><img src="img/grow-5.png" alt="Bloom">
+    <div class="phone-card r">
+      <p style="margin:0 0 14px">Kiwiti lives on computers, so he can't move into your phone. Send yourself the link and meet him on your laptop.</p>
+      <a class="btn only-mobile" href="#" data-share>Send it to my computer</a>
+    </div>
+    <div class="steps only-desktop">
+      <div class="r"><b><span class="num">1</span>Install</b><p>Run the installer. Windows may say it protected your PC, because Kiwiti is new: click <b>More info</b>, then <b>Run anyway</b>.</p></div>
+      <div class="r d1"><b><span class="num">2</span>Say hi</b><p>He lands in a corner of your screen. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> opens his toolbox. Right-click him for Settings.</p></div>
+      <div class="r d2"><b><span class="num">3</span>Plant something</b><p>Open Focus, pick a seed and start a timer. He handles the watering. Updates install themselves.</p></div>
+    </div>
+    <details class="macnote r only-desktop" id="mac">
+      <summary>Opening Kiwiti on a Mac</summary>
+      <div>
+        <p>The Mac version is a beta and isn't notarised by Apple yet, so the first time takes a few extra clicks.</p>
+        <ol>
+          <li>Open the <b>.dmg</b> and drag Kiwiti into <b>Applications</b>.</li>
+          <li>Open him from Applications. macOS says it can't check him: click <b>Done</b>.</li>
+          <li>Open <b>System Settings</b>, <b>Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>.</li>
+          <li>Allow <b>Accessibility</b> when he asks, so he can notice your windows.</li>
+        </ol>
+        <p>If macOS says Kiwiti "is damaged", run <code>xattr -cr /Applications/Kiwiti.app</code> in Terminal and open him again.</p>
       </div>
-      <div class="meadow px">
-        <img src="img/flower-tulip.png" alt=""><img src="img/flower-rose.png" alt=""><img src="img/flower-daisy.png" alt=""><img src="img/flower-lavender.png" alt=""><img src="img/flower-poppy.png" alt=""><img src="img/flower-cornflower.png" alt=""><img src="img/flower-orchid.png" alt=""><img src="img/flower-heartbloom.png" alt="">
-      </div>
-    </div>
+    </details>
   </div>
 </section>
 
-<!-- ============ Toolbox ============ -->
-<section class="tools" id="tools">
+<!-- ============ FAQ ============ -->
+<section class="faq night" id="faq">
   <div class="wrap">
-    <div>
-      <div class="kick r">His toolbox</div>
-      <h2 class="r d1">Every study tool. One shortcut.</h2>
-      <p class="lede r d2">Made for long study days: focus timers with streaks, flashcards with spaced repetition, a PDF reader with real page numbers, and a search box that finds anything on your laptop.</p>
-      <div class="chips r d2"><span>Pomodoro</span><span>Count up</span><span>Garden</span><span>Timers</span><span>Tasks</span><span>Flashcards</span><span>PDF reader</span><span>PDF tools</span><span>Spotlight</span><span>Snips and pins</span><span>Ambient sounds</span><span>Night light</span><span>Calendar</span></div>
-      <div class="keys r d3">
-        <div><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> &nbsp;opens the toolbox</div>
-        <div><kbd>Alt</kbd> <kbd>Space</kbd> &nbsp;searches apps, files and books</div>
-        <div><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>S</kbd> &nbsp;snips any part of the screen</div>
-      </div>
-    </div>
-    <img class="shot r d2" src="img/tool-focus.png" alt="Kiwiti's toolbox" loading="lazy">
-  </div>
-</section>
-
-<!-- ============ Looks ============ -->
-<section class="looks" id="looks">
-  <div class="wrap">
-    <div class="kick r">Support Kiwiti</div>
-    <h2 class="r d1">Dress him up in <em>gold.</em></h2>
-    <p class="lede r d2">Kiwiti is free and made by one person. If he helps you, chip in on Ko-fi and he thanks you with a new look, each one drawn pixel by pixel with its own moves.</p>
-    <div class="shelf">
-      <div class="look r"><div class="stage px"><img src="img/look-green.png" alt="Green Kiwiti"></div><h3>Green</h3><div class="price">Free</div><p>The classic. Everyone gets him.</p></div>
-      <div class="look silver r d1"><div class="stage px"><img src="img/look-silver.png" alt="Silver Kiwiti"></div><h3>Silver</h3><div class="price">$10</div><p>A soft shimmer that runs over his feathers.</p></div>
-      <div class="look golden r d2"><div class="stage px"><img src="img/look-golden.png" alt="Golden Kiwiti"></div><h3>Golden</h3><div class="price">$50</div><p>A gilded perch, sparkles, a cane twirl, coin flips and gold bars.</p></div>
-      <div class="look diamond r d3"><span class="tag">Everything</span><div class="stage px"><img src="img/look-diamond.png" alt="Diamond Kiwiti"></div><h3>Diamond</h3><div class="price">$100</div><p>A crown, a crystal perch, a prism glow and diamond rain. Every look included.</p></div>
-    </div>
-    <div class="how">
-      <div class="r"><b>Donate from Kiwiti</b><p>In Kiwiti, open Settings, then Support, and press Donate. It copies your Kiwiti ID and opens Ko-fi.</p></div>
-      <div class="r d1"><b>Paste your ID</b><p>Paste the ID into the Ko-fi message and pay what you like. Donations add up over time.</p></div>
-      <div class="r d2"><b>He dresses up</b><p>Your look unlocks within a minute, and your code arrives by email for any new computer.</p></div>
-    </div>
-    <div class="row r">
-      <a class="btn gold" href="https://ko-fi.com/kiwiti" target="_blank" rel="noopener">Support on Ko-fi</a>
-      <span class="fine">Changed your mind? Refunds within 7 days.</span>
-    </div>
-    <div class="heart r"><img class="px" src="img/flower-heartbloom.png" alt="">Any donation from $1 also unlocks the Heartbloom flower for your garden.</div>
-  </div>
-</section>
-
-<!-- ============ Download ============ -->
-<section class="get" id="download">
-  <div class="wrap">
-    <img class="bird px r" src="img/happy.png" alt="">
-    <h2 class="r d1">Bring Kiwiti home.</h2>
-    <p class="lede r d2">Free for Windows 10 and 11, and in beta for Mac. He updates himself.</p>
-    <div class="r d3 dls">
-      <div><a class="btn" id="dl" data-dl="win" href="#">Download for Windows</a>
-      <div class="meta" id="dl-meta">Checking the latest version…</div></div>
-      <div><a class="btn ghost" id="dl-mac" data-dl="mac" href="#">Mac (beta)</a>
-      <div class="meta" id="mac-meta">macOS 11 or newer · <a href="#mac">How to open it</a></div></div>
-    </div>
-    <div class="steps">
-      <div class="r"><b><span class="num">1</span>Install</b><p>Run the installer. Windows may say "Windows protected your PC" because Kiwiti is new: click <b>More info</b>, then <b>Run anyway</b>.</p></div>
-      <div class="r d1"><b><span class="num">2</span>Say hi</b><p>Kiwiti lands in a corner of your screen. Press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>T</kbd> for his toolbox, or right-click him for Settings.</p></div>
-      <div class="r d2"><b><span class="num">3</span>Plant a flower</b><p>Open Focus, pick a flower in the Garden tab and start a Pomodoro. Kiwiti handles the watering.</p></div>
-    </div>
-    <div class="mac r" id="mac">
-      <h3>Opening Kiwiti on a Mac</h3>
-      <p>The Mac version is a beta and isn't notarised by Apple yet, so the first time takes a few extra clicks.</p>
-      <ol>
-        <li>Open the downloaded <b>.dmg</b> and drag Kiwiti into <b>Applications</b>.</li>
-        <li>Open Kiwiti from Applications. macOS says it can't check him for malware: click <b>Done</b>.</li>
-        <li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>. Scroll down and click <b>Open Anyway</b> next to Kiwiti, then confirm with your password or Touch ID.</li>
-        <li>Allow <b>Accessibility</b> when he asks, so he can notice your windows. You only do this once; updates install themselves.</li>
-      </ol>
-      <p class="fine">If macOS says Kiwiti "is damaged", open Terminal and run <code>xattr -cr /Applications/Kiwiti.app</code>, then open him again. Found a Mac bug? Use <b>Report a bug</b> in Settings, About, or the form below.</p>
+    <h2 class="r">Questions.</h2>
+    <div class="qs">
+      <details><summary>Is Kiwiti really free?</summary><p>Yes, every feature, with no ads and no account. Paying is optional and only unlocks looks and the Heartbloom flower, as a thank-you.</p></details>
+      <details><summary>What does "pay what you want" mean?</summary><p>When you download, you can choose any amount, including $0. If you pick more, Ko-fi opens so you can pay, and your thank-you code arrives by email. $1 unlocks the Heartbloom flower, $10 Silver, $50 Golden and $100 Diamond, and donations add up over time.</p></details>
+      <details><summary>Does it need the internet?</summary><p>No. Kiwiti works offline. He only goes online for things you turn on or ask for: web search suggestions, the weather, the dictionary download, updates, checking a supporter code, and a once-a-day anonymous note, only if you say yes when he asks.</p></details>
+      <details><summary>What happens to my data?</summary><p>It stays on your computer. Your cards, notes, tasks, focus history and snips are kept in Kiwiti's own folders, and we can't see them. The details are in the <a href="legal.html#privacy">privacy policy</a>.</p></details>
+      <details><summary>Is there AI inside Kiwiti?</summary><p>Only if you add it. The PDF reader can explain and quiz you with Google's Gemini, using your own free Google key. Without a key there's no AI, and Kiwiti doesn't send what you write anywhere.</p></details>
+      <details><summary>Why does Windows warn me when I install him?</summary><p>Kiwiti is new and not yet signed by a paid certificate, so Windows SmartScreen doesn't know him. Click <b>More info</b>, then <b>Run anyway</b>. Updates are signed, so only real ones install.</p></details>
+      <details><summary>Can I use him on my phone?</summary><p>Not yet. Kiwiti lives on Windows computers, and on Macs in beta.</p></details>
+      <details><summary>How do I hide him for a while?</summary><p>Click the Kiwiti icon by the clock to hide or show him. In Settings, <b>Hide during videos</b> makes him step aside for full-screen videos, games, slides and calls.</p></details>
+      <details><summary>How do I uninstall him?</summary><p>Like any app: Windows Settings, Apps, Kiwiti, Uninstall. Your data is kept for a reinstall unless you tick the box to delete it.</p></details>
     </div>
   </div>
 </section>
 
 <!-- ============ Help ============ -->
-<section class="help" id="help">
+<section class="help night" id="help">
   <div class="wrap">
     <h2 class="r">Need help?</h2>
     <p class="lede r d1">Found a bug, stuck, or have an idea? A real person reads every message and writes back. In the app, <b>Settings, About, Report a bug</b> also attaches his log for you.</p>
@@ -505,101 +624,56 @@ footer .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wr
   </div>
 </section>
 
-<!-- ============ FAQ ============ -->
-<section class="faq" id="faq">
-  <div class="wrap">
-    <h2 class="r">Questions.</h2>
-    <div class="qs">
-      <details><summary>Is Kiwiti really free?</summary><p>Yes, every feature. There are no ads and no account. If you donate, you get the Golden or Diamond look as a thank-you, and that's the only thing a donation unlocks.</p></details>
-      <details><summary>Does it need the internet?</summary><p>No. Kiwiti works offline. He only goes online for things you turn on or ask for: web search suggestions, the weather, the dictionary download, updates, checking a supporter code, and a once-a-day anonymous note, only if you say yes when he asks.</p></details>
-      <details><summary>What happens to my data?</summary><p>It stays on your computer. Your cards, notes, tasks, focus history and snips are kept in Kiwiti's own folders, and we can't see them. Kiwiti asks you once whether it may send a small anonymous note each day (a random ID, its version, system, language and crash count, plus the crash report if it crashed) so we can find and fix bugs. Nothing is sent unless you say yes, and you can change your answer in Settings, About. The details are in the <a href="legal.html#privacy">privacy policy</a>.</p></details>
-      <details><summary>Is there AI inside Kiwiti?</summary><p>Only if you add it. The PDF reader can explain and quiz you with Google's Gemini, using your own free Google key; then the text of the pages you ask about goes to Google. Without a key there's no AI, and Kiwiti doesn't send what you write anywhere. He was built by a med student with Claude, an AI by Anthropic, as the engineer: every feature was designed, tested and chosen by a person, and he's drawn pixel by pixel in code.</p></details>
-      <details><summary>Why does Windows warn me when I install him?</summary><p>Kiwiti is new and not yet signed by a paid certificate, so Windows SmartScreen doesn't know him. Click <b>More info</b>, then <b>Run anyway</b>. Updates are signed, so only real ones install.</p></details>
-      <details><summary>How does he update?</summary><p>Kiwiti checks for a new version twice a day and tells you when there is one; you install it from Settings with one click. Updates are signed, so he only installs ones that really came from us.</p></details>
-      <details><summary>How do I hide him for a while?</summary><p>Click the Kiwiti icon by the clock to hide or show him. In Settings, <b>Hide during videos</b> makes him step aside for full-screen videos, games, slides and calls.</p></details>
-      <details><summary>How do I uninstall him?</summary><p>Like any app: Windows Settings, Apps, Kiwiti, Uninstall. Your data is kept for a reinstall unless you tick the box to delete it.</p></details>
-      <details><summary>I found a bug or have an idea.</summary><p>In Kiwiti, open Settings, About and press <b>Report a bug</b>: it can attach screenshots and his log. Or use the <a href="#help">form above</a>. Every report is read.</p></details>
-    </div>
-  </div>
-</section>
-
-<footer>
+<footer class="night">
   <div class="wrap">
     <span>© 2026 Kiwiti. Free, made by a med student with Claude. <a href="https://ko-fi.com/kiwiti" target="_blank" rel="noopener">Support Kiwiti</a></span>
     <span><a href="changes.html">What's new</a> · <a href="legal.html">Terms and privacy</a></span>
   </div>
 </footer>
 
-<script>
-// Which repo? On GitHub Pages the site lives at <owner>.github.io/<repo>/.
-const owner = "omaaroffside";
-const repo = "kiwiti-site"; // installers live here; the code repo is private
-const repoUrl = `https://github.com/${owner}/${repo}`;
+<!-- Pay what you want -->
+<dialog id="pay" aria-labelledby="payTitle">
+  <button class="x" data-close aria-label="Close">x</button>
+  <div class="in step1">
+    <div class="hd">
+      <canvas aria-hidden="true"></canvas>
+      <div><h3 id="payTitle">He's free. Really.</h3><p>Pay what you want. $0 is a perfectly good amount.</p></div>
+    </div>
+    <div class="osrow"><button data-os="win">Windows</button><button data-os="mac">Mac (beta)</button></div>
+    <div class="amts">
+      <button data-amt="0">$0</button><button data-amt="3">$3</button><button data-amt="5">$5</button><button data-amt="10">$10</button>
+      <button data-amt="50">$50</button><button data-amt="100">$100</button>
+      <label>$<input id="amt" inputmode="numeric" pattern="[0-9]*" placeholder="Other" aria-label="Other amount in dollars"></label>
+    </div>
+    <p class="what" aria-live="polite"></p>
+    <label class="mail" hidden>Where should your thank-you code go?
+      <input id="mail" type="email" autocomplete="email" placeholder="you@example.com">
+      <small>We copy it for you. On Ko-fi, paste it into the message box so the code finds you, even if your Ko-fi email is a different one.</small>
+    </label>
+    <a class="btn" data-pay href="#">Download free</a>
+    <p class="fine">Paying opens Ko-fi in a new tab, and your download starts here. Your thank-you code arrives by email. Refunds within 7 days.</p>
+  </div>
+  <div class="in step2" hidden>
+    <h3>He's on his way.</h3>
+    <p class="thanks" hidden>Thank you. On the Ko-fi tab: type <b class="amt"></b>, then <b>paste into the message box</b> (it says <b class="said"></b>, already copied). Your code goes to that email; in Kiwiti, open Settings, Support, Have a code?</p>
+    <ol data-only="win">
+      <li>Open the installer from your downloads.</li>
+      <li>If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>. He's new, that's all.</li>
+      <li>He lands in a corner of your screen. Say hi.</li>
+    </ol>
+    <ol data-only="mac" hidden>
+      <li>Open the .dmg and drag Kiwiti into Applications.</li>
+      <li>Open him, click Done, then System Settings, Privacy &amp; Security, <b>Open Anyway</b>.</li>
+      <li>Allow Accessibility when he asks. He lands in a corner of your screen.</li>
+    </ol>
+    <button class="btn ghost" data-close style="margin-top:8px">Done</button>
+  </div>
+</dialog>
 
-// Download buttons: the newest Windows installer and the newest Mac beta.
-(async () => {
-  const dl = document.getElementById("dl"), meta = document.getElementById("dl-meta");
-  const mac = document.getElementById("dl-mac");
-  dl.href = mac.href = repoUrl + "/releases";
-  try {
-    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases?per_page=20`);
-    if (!r.ok) throw 0;
-    const all = await r.json();
-    const rel = all.find((x) => !x.prerelease && !x.draft);
-    const exe = rel && (rel.assets.find((a) => /setup\.exe$/i.test(a.name)) || rel.assets.find((a) => /\.(exe|msi)$/i.test(a.name)));
-    if (exe) dl.href = exe.browser_download_url;
-    if (rel) {
-      const mb = exe ? ` · ${(exe.size / 1048576).toFixed(0)} MB` : "";
-      const date = new Date(rel.published_at).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
-      meta.textContent = `Version ${rel.tag_name.replace(/^v/, "")}${mb} · ${date}`;
-    }
-    for (const x of all) {
-      const dmg = x.assets.find((a) => /\.dmg$/i.test(a.name));
-      if (dmg) { mac.href = dmg.browser_download_url; break; }
-    }
-  } catch { meta.textContent = "Opens the releases on GitHub"; }
-})();
+<div id="phonebar"><img class="px" src="img/look.png" alt=""><span>Kiwiti lives on your computer.</span><a class="btn" href="#" data-share>Send me the link</a></div>
+<div id="toast" role="status"></div>
 
-// Scroll reveals.
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
-document.querySelectorAll(".r").forEach((el) => io.observe(el));
-
-const $ = (id) => document.getElementById(id);
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-["happy", "talk", "sleep", "look", "down"].forEach((n) => (new Image().src = `img/${n}.png`));
-
-// The hero desk: a focus timer runs, the flower grows a stage at a time, Kiwiti chats now and then.
-const bird = $("bird"), pot = $("pot"), bubble = $("bubble"), clock = $("clock"), kiwi = $("kiwi");
-const LINES = ["One more page?", "Water break?", "You've got this.", "Look, a sprout!", "Sit up straight."];
-let sec = 25 * 60, stage = -1, line = 0;
-function say(text, face = "talk") {
-  bubble.textContent = text; bubble.classList.add("on"); bird.src = `img/${face}.png`;
-  setTimeout(() => { bubble.classList.remove("on"); bird.src = "img/rest.png"; }, 2600);
-}
-if (!reduce) {
-  setInterval(() => {
-    sec = sec > 0 ? sec - 7 : 25 * 60;
-    clock.textContent = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-  }, 1000);
-  (async function loop() {
-    await wait(1200);
-    for (;;) {
-      stage = stage >= 5 ? -1 : stage + 1;
-      pot.src = `img/grow-${stage < 0 ? "pot" : stage}.png`;
-      if (stage === 5) { kiwi.classList.remove("hop"); void kiwi.offsetWidth; kiwi.classList.add("hop"); say("It bloomed!", "happy"); }
-      else if (stage === 1 || stage === 3) say(LINES[line++ % LINES.length]);
-      await wait(stage === 5 ? 3600 : 2400);
-    }
-  })();
-  setInterval(() => { if (bird.src.endsWith("rest.png")) { bird.src = "img/sleep.png"; setTimeout(() => (bird.src = "img/rest.png"), 160); } }, 3900);
-} else pot.src = "img/grow-5.png";
-
-// The garden section: the growth row lights up one stage after another.
-const grow = [...$("grow").children];
-let g = 0;
-if (!reduce) setInterval(() => { grow.forEach((im, i) => im.classList.toggle("now", i === g)); g = (g + 1) % grow.length; }, 900);
-</script>
+<script src="launch.js" defer></script>
 <script src="play.js" defer></script>
 <script src="help.js"></script>
 <script src="stats.js" defer></script>
