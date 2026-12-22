@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+// Been let in already (this tab): straight through. The address reads /?launch.
+if (location.protocol !== "file:") history.replaceState(null, "", "/?launch" + location.hash);
+var IN = null; try { IN = sessionStorage.getItem("kiwiti-in"); } catch (e) {}
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kiwiti - haha.. smartie.</title>
+<meta name="theme-color" content="#141a24">
+<link rel="icon" href="img/look.png">
+<link rel="stylesheet" href="fonts/pixel.css?v=3">
+<style>
+:root { --ink: #eee9da; --ink-2: #a3adb5; --card: #1d2532; --edge: #070a10; --leaf: #8fd63a; --px: "Pixelify Sans", ui-monospace, monospace; --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box; font-variant-ligatures: none; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px 20px; background: #141a24; color: var(--ink); font: 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background .7s; }
+body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(circle 420px at 50% 40%, #ffe9a814, #ffe9a800 70%); pointer-events: none; }
+main { position: relative; width: min(520px, 100%); }
+#bird { display: block; width: 288px; height: 252px; margin: 0 auto -6px; image-rendering: pixelated; position: relative; z-index: 1; cursor: pointer; }
+.card { position: relative; background: var(--card); border: 2px solid var(--edge); box-shadow: 8px 8px 0 var(--edge); padding: 28px clamp(20px, 5vw, 36px) 24px; }
+h1 { margin: 0; min-height: 1.15em; font: 500 clamp(30px, 6.4vw, 42px)/1.15 var(--px); text-wrap: balance; }
+#sub { margin: 8px 0 20px; color: var(--ink-2); }
+form { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+input { min-width: 0; height: 52px; padding: 0 14px; font: 18px var(--sans); color: var(--ink); background: #141a24; border: 2px solid var(--edge); border-radius: 0; }
+input:focus { outline: none; box-shadow: 4px 4px 0 var(--leaf); }
+button { height: 52px; padding: 0 24px; font: 500 18px var(--px); color: #1e2a1b; background: var(--leaf); border: 2px solid var(--edge); box-shadow: 4px 4px 0 var(--edge); cursor: pointer; transition: transform .1s, box-shadow .1s; }
+button:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--edge); }
+button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge); }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 3px solid #6fd05f; outline-offset: 3px; }
+.back { display: inline-block; margin-top: 20px; color: #8fd16a; font-size: 15px; }
+.no { animation: no .34s; }
+@keyframes no { 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-5px); } }
+/* let in: the card drops away and morning comes through */
+.open { background: #ffd7ae; }
+.open::before { opacity: 0; }
+.open main { transition: transform .6s cubic-bezier(.5, 0, .8, .4), opacity .5s .1s; transform: translateY(60px); opacity: 0; }
+@media (max-width: 460px) { form { grid-template-columns: 1fr; } #bird { width: 240px; height: 210px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main hidden>
+  <canvas id="bird" width="24" height="21" aria-hidden="true"></canvas>
+  <div class="card" id="card">
+    <h1 id="says" aria-live="polite">haha.. smartie.</h1>
+    <p id="sub">You found the door. It has a lock.</p>
+    <form id="lock">
+      <input id="pw" type="password" autocomplete="off" aria-label="Password" placeholder="The password" maxlength="80" required>
+      <button type="submit" id="go">Let me in</button>
+    </form>
+    <a class="back" href="/">Fine, I'll wait outside</a>
+  </div>
+</main>
+<noscript><p>He can't hear you without JavaScript.</p></noscript>
+<script src="door.js?v=1"></script>
+</body>
+</html>
