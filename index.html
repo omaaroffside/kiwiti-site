@@ -18,10 +18,16 @@
 <meta name="twitter:image" content="https://kiwiti.app/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f4ee">
+<script>
+// After dark, wherever you are, the lights are off here too. (?night / ?day to look.)
+(() => { const h = new Date().getHours(), q = location.search; if (/[?&]night\b/.test(q) || (!/[?&]day\b/.test(q) && (h >= 19 || h < 6))) { document.documentElement.classList.add("night"); document.querySelector("meta[name=theme-color]").content = "#141a24"; } })();
+</script>
 <link rel="icon" href="img/look.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/pixelify-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/pixel.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <style>
 :root {
   --paper: #f6f4ee;
@@ -37,8 +43,15 @@
   --px: "Pixelify Sans", ui-monospace, monospace;
   --serif: "Newsreader", Georgia, serif;
   --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --edge: var(--ink); --hover: #ecf5df; --field: #fff; --rule: #e9eef9; --title: #2f3a2b; --floor: #e6decb; --floor-2: #d8cdb4;
+}
+.night {
+  --paper: #141a24; --card: #1d2532; --ink: #eee9da; --ink-2: #a3adb5; --line: #2f3a49; --green: #6fd05f; --green-d: #8fd16a;
+  --edge: #070a10; --hover: #273244; --field: #232d3c; --rule: #2a3445; --title: #eee9da; --floor: #1b2230; --floor-2: #232c3c;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img, svg.px { image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -53,19 +66,31 @@ h2 { font: 700 clamp(30px, 4.6vw, 48px)/1.05 var(--px); margin: 0 0 6px; letter-
 header { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; pointer-events: none; }
 header > * { pointer-events: auto; }
 .mark { display: flex; align-items: center; gap: 8px; font: 700 20px var(--px); color: var(--ink); text-decoration: none; }
-nav { display: flex; gap: 4px; background: rgba(255, 253, 247, .8); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+nav { display: flex; gap: 4px; background: color-mix(in srgb, var(--card) 80%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
 nav a { font: 500 15px var(--px); color: var(--ink); text-decoration: none; padding: 6px 14px; border-radius: 999px; }
-nav a:hover { background: #ecf5df; }
+nav a:hover { background: var(--hover); }
+
+/* the moving box: something's in there */
+.moving { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(150px, 27svh, 250px); pointer-events: none; }
+.moving::before { content: ""; position: absolute; inset: auto 0 0; height: 36%; background: linear-gradient(var(--floor-2) 0 3px, var(--floor) 3px); }
+#box { all: unset; position: absolute; bottom: 14%; left: 50%; width: clamp(168px, 25svh, 236px); aspect-ratio: 58 / 44; transform: translateX(-50%); pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#box canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+#box:focus-visible { outline: 3px solid var(--green); outline-offset: 8px; }
+.says { position: absolute; left: 50%; bottom: calc(100% + 4px); padding: 6px 13px; transform: translate(-50%, 6px) scale(.96); background: var(--card); color: var(--ink); border: 2px solid var(--edge); font: 500 16px var(--px); white-space: nowrap; opacity: 0; transition: opacity .18s, transform .3s cubic-bezier(.3, 1.5, .5, 1); pointer-events: none; }
+.says.on { opacity: 1; transform: translate(-50%, 0); }
+#dark { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
+.night #dark { opacity: 1; background: radial-gradient(circle 340px at var(--mx, 50%) var(--my, 42%), #ffe9a812, #ffe9a800 70%); }
 
 /* buttons */
-.btn { display: inline-flex; align-items: center; gap: 10px; font: 500 18px var(--px); color: var(--ink); background: var(--card); text-decoration: none; border: 2px solid var(--ink); padding: 11px 20px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: transform .12s, box-shadow .12s; }
-.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
-.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
-.btn.go { background: var(--leaf); }
+.btn { display: inline-flex; align-items: center; gap: 10px; font: 500 18px var(--px); color: var(--ink); background: var(--card); text-decoration: none; border: 2px solid var(--edge); padding: 11px 20px; box-shadow: 4px 4px 0 var(--edge); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--edge); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge); }
+.btn.go { background: var(--leaf); color: #1e2a1b; }
 
 /* hero */
-.hero { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; text-align: center; position: relative; padding: 90px 20px 120px; }
-.hero h1 { font: 500 clamp(34px, 7.4vw, 92px)/1.05 var(--px); margin: 0; color: #2f3a2b; display: inline-flex; align-items: center; gap: .3em; flex-wrap: wrap; justify-content: center; }
+.hero { min-height: 100vh; min-height: max(100svh, 620px); display: grid; place-items: center; text-align: center; position: relative; padding: 84px 20px clamp(210px, 36svh, 330px); overflow: hidden; }
+.hero > div:not(.moving, #dark) { position: relative; z-index: 1; }
+.hero h1 { font: 500 clamp(34px, 7.4vw, 92px)/1.05 var(--px); margin: 0; color: var(--title); display: inline-flex; align-items: center; gap: .3em; flex-wrap: wrap; justify-content: center; }
 .hero h1 .caret { display: inline-block; width: .08em; height: .9em; background: var(--green); margin-left: .04em; vertical-align: -.08em; animation: blink 1s steps(1) infinite; }
 .feather { width: .62em; height: auto; animation: drift 5s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes drift { 50% { transform: translateY(-.12em) rotate(-8deg); } }
@@ -74,39 +99,79 @@ nav a:hover { background: #ecf5df; }
 .redact { display: inline-block; background: var(--ink); color: transparent; border-radius: 2px; padding: 0 .3em; user-select: none; cursor: help; position: relative; }
 .redact:hover::after, .redact:focus::after { content: "nice try"; position: absolute; left: 50%; top: -30px; transform: translateX(-50%); color: var(--ink); background: var(--card); border: 1px solid var(--line); font: 500 13px var(--px); padding: 2px 8px; white-space: nowrap; font-style: normal; }
 .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-.spotted { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font: 500 14px var(--px); color: var(--ink-2); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.spotted b { color: var(--green-d); }
+.spotted { position: absolute; z-index: 2; bottom: 16px; margin: 0; left: 50%; transform: translateX(-50%); font: 500 14px var(--px); color: var(--ink-2); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.spotted b { color: var(--green-d); font-family: var(--sans); }
 .spotted .eye { width: 10px; height: 10px; background: var(--green); border-radius: 50%; box-shadow: 0 0 0 0 rgba(79, 174, 60, .5); animation: ping 2.4s infinite; }
 @keyframes ping { 70% { box-shadow: 0 0 0 10px rgba(79, 174, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(79, 174, 60, 0); } }
 
 section.block { padding: 90px 0; }
+#watch, #follow { scroll-margin-top: 64px; }
 
 /* video */
-.video { position: relative; display: block; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); background: #f6f5f0; overflow: hidden; aspect-ratio: 16 / 9; text-decoration: none; color: var(--ink); }
+.video { position: relative; display: block; border: 2px solid var(--edge); box-shadow: 8px 8px 0 var(--edge); background: #f6f5f0; overflow: hidden; aspect-ratio: 16 / 9; text-decoration: none; color: var(--ink); }
 .video img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
 .video:hover img { transform: scale(1.03); }
-.video .play { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 92px; height: 66px; background: var(--rose); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); display: grid; place-items: center; transition: transform .15s; }
+.video .play { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 92px; height: 66px; background: var(--rose); border: 3px solid var(--edge); box-shadow: 4px 4px 0 var(--edge); display: grid; place-items: center; transition: transform .15s; }
 .video:hover .play { transform: translate(-50%, -50%) scale(1.08); }
 .video .play::after { content: ""; border-left: 26px solid #fff; border-top: 16px solid transparent; border-bottom: 16px solid transparent; margin-left: 6px; }
-.video .meta { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: end; padding: 16px 20px; font: 500 16px var(--px); background: linear-gradient(transparent, rgba(246, 245, 240, .95) 60%); }
-.video .meta small { font: 500 13px var(--px); background: var(--ink); color: #fff; padding: 2px 8px; }
+.video .meta { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: end; padding: 16px 20px; color: #1e2a1b; font: 500 16px var(--px); background: linear-gradient(transparent, rgba(246, 245, 240, .95) 60%); }
+.video .meta small { font: 500 13px var(--px); background: #1e2a1b; color: #fff; padding: 2px 8px; }
+
+.screen { position: relative; aspect-ratio: 16 / 9; border: 2px solid var(--edge); box-shadow: 8px 8px 0 var(--edge); background: #0b0d0a; overflow: hidden; }
+.screen .video { position: absolute; inset: 0; border: 0; box-shadow: none; aspect-ratio: auto; transition: opacity .3s; }
+.screen .play { top: 50%; }
+.screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.under { display: flex; justify-content: space-between; gap: 12px; margin: 22px 0 0; font-size: 14.5px; color: var(--ink-2); }
+
+/* Kiwi asks if he should tell you */
+.ask { position: relative; max-width: 760px; margin: 96px auto 0; padding: 34px clamp(20px, 5vw, 52px) 26px; background: var(--card); border: 2px solid var(--edge); box-shadow: 8px 8px 0 var(--edge); }
+.ask .kiwi { position: absolute; left: clamp(20px, 5vw, 52px); bottom: 100%; width: 144px; height: 84px; overflow: hidden; pointer-events: none; }
+.ask .kiwi img { display: block; width: 144px; height: 144px; transition: transform .45s cubic-bezier(.3, 1.5, .5, 1); }
+.ask .kiwi.duck img { transform: translateY(66px); }
+.ask .kiwi.hop img { animation: hop .42s cubic-bezier(.3, .7, .4, 1); }
+@keyframes hop { 40% { transform: translateY(-9px); } }
+.chat { display: grid; gap: 18px; }
+.his { margin: 0; font: 500 clamp(24px, 3.6vw, 36px)/1.2 var(--px); min-height: 1.2em; text-wrap: balance; }
+.yours { display: flex; flex-wrap: wrap; gap: 14px; justify-self: stretch; align-items: center; }
+form.yours { display: grid; gap: 8px; }
+.yours[hidden] { display: none; }
+.yours:not([hidden]) { animation: answer .4s cubic-bezier(.2, 1.2, .35, 1) both; }
+@keyframes answer { from { opacity: 0; transform: translateY(12px); } }
+.yours label { font: italic 400 20px var(--serif); color: var(--ink-2); }
+.line { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+.line input { height: 52px; font-size: 18px; }
+.line .btn { height: 52px; padding: 0 22px; justify-content: center; }
+.line .btn:disabled { opacity: .6; cursor: default; }
+.line.bad input { border-color: #c8401f; animation: no .3s; }
+@keyframes no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.fineprint { margin: 2px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.fineprint button { all: unset; cursor: pointer; text-decoration: underline; color: var(--green-d); }
+.fineprint button:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+/* the note he tapes up with your name on it */
+.tag { position: absolute; right: clamp(-14px, -1vw, 0px); top: -62px; max-width: min(300px, 52%); padding: 12px 18px 14px; background: #ffe27a; color: #2b2335; transform: rotate(3deg); box-shadow: 0 2px 3px #0002, 0 10px 20px -8px #0005; animation: stick .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.tag::before { content: ""; position: absolute; left: 50%; top: -11px; width: 64px; height: 20px; margin-left: -32px; background: #ecd29acc; transform: rotate(-2deg); }
+.tag[hidden] { display: none; }
+.tag small { display: block; font: 500 13px var(--px); opacity: .7; }
+.tag b { display: block; font: italic 400 20px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes stick { from { opacity: 0; transform: rotate(-7deg) scale(1.25); } }
+@media (max-width: 560px) { .line { grid-template-columns: 1fr; } .ask .kiwi { width: 120px; height: 70px; } .ask .kiwi img { width: 120px; height: 120px; } .tag { top: -58px; padding: 10px 14px; } .tag b { font-size: 17px; } .yours .btn { flex: 1; justify-content: center; } }
 
 /* notes + follow */
 .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: start; }
-.card { position: relative; background: var(--card); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 26px; }
-.notes { background: repeating-linear-gradient(var(--card) 0 33px, #e9eef9 33px 34px); padding-top: 22px; }
+.card { position: relative; background: var(--card); border: 2px solid var(--edge); box-shadow: 6px 6px 0 var(--edge); padding: 26px; }
+.notes { background: repeating-linear-gradient(var(--card) 0 33px, var(--rule) 33px 34px); padding-top: 22px; }
 .notes h3, .follow h3 { font: 700 24px var(--px); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.notes h3 small { font: 500 13px var(--px); color: var(--ink-2); }
+.notes h3 small { font: 600 13px var(--sans); color: var(--ink-2); }
 .notes ol { list-style: none; margin: 0; padding: 0; }
 .notes li { font: italic 400 19px/34px var(--serif); display: flex; gap: 12px; }
-.notes li time { font: 500 13px/34px var(--px); color: var(--ink-2); min-width: 52px; font-style: normal; }
+.notes li time { font: 600 13px/34px var(--sans); color: var(--ink-2); min-width: 52px; font-style: normal; }
 .notes li.locked span { filter: blur(5px); user-select: none; color: var(--ink-2); }
 .notes li.fresh span { animation: ink 1.2s ease-out; }
 @keyframes ink { from { opacity: 0; filter: blur(4px); } }
 .notes .hint { font: 500 13px var(--px); color: var(--ink-2); margin-top: 10px; }
 .socials { display: grid; gap: 10px; }
-.social { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 2px solid var(--ink); text-decoration: none; color: var(--ink); background: var(--paper); transition: transform .12s, box-shadow .12s, background .12s; }
-.social:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); background: #ecf5df; }
+.social { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border: 2px solid var(--edge); text-decoration: none; color: var(--ink); background: var(--paper); transition: transform .12s, box-shadow .12s, background .12s; }
+.social:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--edge); background: var(--hover); }
 .social svg { width: 28px; height: 28px; flex: none; }
 .social b { font: 500 18px var(--px); }
 .social span { margin-left: auto; font: 500 14px var(--px); color: var(--ink-2); }
@@ -115,16 +180,16 @@ section.block { padding: 90px 0; }
 form { display: grid; gap: 14px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 label { display: grid; gap: 6px; font: 500 15px var(--px); }
-input, select, textarea { font: 16px var(--sans); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); padding: 11px 12px; border-radius: 0; width: 100%; }
+input, select, textarea { font: 16px var(--sans); color: var(--ink); background: var(--paper); border: 2px solid var(--edge); padding: 11px 12px; border-radius: 0; width: 100%; }
 textarea { min-height: 140px; resize: vertical; }
-input:focus, select:focus, textarea:focus { outline: none; background: #fff; box-shadow: 4px 4px 0 var(--leaf); }
+input:focus, select:focus, textarea:focus { outline: none; background: var(--field); box-shadow: 4px 4px 0 var(--leaf); }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
 .form-foot small { color: var(--ink-2); }
 .attach { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .attach small { color: var(--ink-2); }
 #fileList { display: contents; }
-.file { display: inline-flex; align-items: center; gap: 6px; max-width: 260px; padding: 4px 4px 4px 10px; border: 2px solid var(--ink); background: #fff; font: 500 14px var(--px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.file { display: inline-flex; align-items: center; gap: 6px; max-width: 260px; padding: 4px 4px 4px 10px; border: 2px solid var(--edge); background: var(--field); font: 500 14px var(--px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .file button { border: 0; background: none; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 4px; color: var(--ink); }
 .msg { font: 500 15px var(--px); }
 .msg.bad { color: #b3332c; }
@@ -144,6 +209,7 @@ footer a { color: var(--ink-2); }
 
 @media (max-width: 780px) {
   nav a.hide-s { display: none; }
+  .hero h1 { font-size: clamp(22px, 6.7vw, 52px); flex-wrap: nowrap; }
   .two, .row2 { grid-template-columns: 1fr; }
   section.block { padding: 64px 0; }
   .card { padding: 20px; }
@@ -159,6 +225,7 @@ footer a { color: var(--ink-2); }
 <header>
   <a class="mark" href="#top" aria-label="Kiwiti, back to top"><svg class="px" id="markFeather" width="16" height="24" aria-hidden="true"></svg>kiwiti</a>
   <nav aria-label="Sections">
+    <a href="#tell" id="navTell" hidden>Tell me</a>
     <a href="#watch">Watch</a>
     <a href="#follow" class="hide-s">Follow</a>
     <a href="#hi">Say hi</a>
@@ -171,23 +238,51 @@ footer a { color: var(--ink-2); }
       <h1><span id="type" aria-label="something's moving in.">something's moving in.</span><svg class="px feather" id="heroFeather" aria-hidden="true"></svg></h1>
       <p class="sub">Moving day: <span class="redact" tabindex="0" aria-label="hidden">soon soon</span>. Keep an eye out.</p>
       <div class="cta">
-        <a class="btn go" href="#watch"><svg class="px" width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1z"/></svg>Watch the teaser</a>
-        <a class="btn" href="#follow">Follow along</a>
+        <a class="btn go" href="#follow" id="heroGo">Follow along</a>
+        <a class="btn" href="#watch"><svg class="px" width="14" height="14" viewBox="0 0 7 7" aria-hidden="true"><path fill="currentColor" d="M1 0h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1z"/></svg>Watch the latest</a>
       </div>
+    </div>
+    <i id="dark" aria-hidden="true"></i>
+    <div class="moving">
+      <button id="box" type="button" aria-label="A taped-up moving box. Knock on it."><canvas width="58" height="44"></canvas><span class="says" role="status"></span></button>
     </div>
     <p class="spotted" aria-live="polite"><span class="eye"></span><span id="spotLine">Something's around. Keep your eyes open.</span></p>
   </section>
 
-  <section class="block" id="watch">
+  <section class="block" id="tell" hidden>
     <div class="wrap">
-      <div class="kick">Teaser 01</div>
-      <h2>He peeked.</h2>
-      <p class="lede">Eight seconds. Watch closely.</p>
-      <a class="video" id="video" href="#" target="_blank" rel="noopener">
-        <img src="img/teaser-1.jpg" alt="A small green pixel bird peeks up from the bottom of the screen" width="1280" height="720" loading="lazy">
-        <span class="play" aria-hidden="true"></span>
-        <span class="meta"><span>Kiwiti · Teaser 01: Peek</span><small>0:08</small></span>
-      </a>
+      <div class="ask" id="ask">
+        <div class="kiwi" aria-hidden="true"><img src="img/look.png" alt="" width="24" height="24"></div>
+        <div class="chat">
+          <p class="his" id="askSays" aria-live="polite">Psst. Want me to tell you when I move in?</p>
+          <div class="yours" id="askQ">
+            <button class="btn go" type="button" id="askYes">Yes, tell me</button>
+            <button class="btn" type="button" id="askNo">No thanks</button>
+          </div>
+          <form class="yours" id="askForm" novalidate hidden>
+            <label for="askMail">My email is</label>
+            <div class="line"><input id="askMail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="you@example.com" required><button class="btn go" type="submit" id="askSend">Tell him</button></div>
+            <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+          </form>
+          <p class="fineprint" id="askFine">One email, on moving day. Then he throws the list away. <a href="legal.html#privacy">Privacy</a></p>
+        </div>
+        <div class="tag" id="askTag" aria-hidden="true" hidden><small>To tell on moving day</small><b></b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="watch" style="padding-top:20px">
+    <div class="wrap">
+      <div class="kick">Latest video</div>
+      <h2 id="vidTitle">Did you catch him?!!</h2>
+      <p class="lede">Watch closely. He's quick.</p>
+      <div class="screen" id="screen">
+        <a class="video" id="video" href="https://www.youtube.com/watch?v=65Wfjenf3mc" target="_blank" rel="noopener" aria-label="Play the latest video">
+          <img src="img/video-latest.webp" alt="" width="1280" height="720" loading="lazy">
+          <span class="play" aria-hidden="true"></span>
+        </a>
+      </div>
+      <p class="under"><span>Plays here, from YouTube.</span> <a href="https://www.youtube.com/@kiwitiapp" target="_blank" rel="noopener">All his videos</a></p>
     </div>
   </section>
 
@@ -257,8 +352,10 @@ footer a { color: var(--ink-2); }
 
 <script>
 // ------------------------------------------------------------------ settings
-// Paste the teaser's YouTube link here once it's up. Until then: the channel.
-const YT_URL = "https://www.youtube.com/@kiwitiapp";
+// The newest full video on the channel (never a Short) comes from the Worker,
+// so this page follows YouTube by itself. This one shows until it answers.
+const VIDEO = { id: "65Wfjenf3mc", title: "Did you catch him?!!", at: "2026-12-18" };
+const WORKER = "https://kiwi-supporter.kiwi-pet.workers.dev";
 const SOCIALS = [
   ["Instagram", "https://www.instagram.com/kiwitiapp", "ig"],
   ["TikTok", "https://www.tiktok.com/@kiwitiapp", "tt"],
@@ -291,7 +388,45 @@ grid($("#heroFeather"), FEATHER.rows, FEATHER.pal);
 grid($("#markFeather"), FEATHER.rows, FEATHER.pal);
 $("#socials").innerHTML = SOCIALS.map(([n, u, k]) => `<a class="social" href="${u}" target="_blank" rel="noopener"><svg class="px" data-ic="${k}" aria-hidden="true"></svg><b>${n}</b><span>@kiwitiapp</span></a>`).join("");
 document.querySelectorAll("[data-ic]").forEach((s) => grid(s, ICONS[s.dataset.ic]));
-$("#video").href = YT_URL;
+
+// ------------------------------------------------------------------ the latest video
+(() => {
+  let now = VIDEO;
+  const card = $("#video"), box = $("#screen");
+  fetch(`${WORKER}/latest`).then((r) => {
+    // An answer means the Worker also keeps the launch list, so he can ask.
+    $("#tell").hidden = $("#navTell").hidden = false;
+    $("#heroGo").href = "#tell";
+    $("#heroGo").textContent = "Tell me when he's in";
+    return r.ok ? r.json() : null;
+  }).then((v) => {
+    if (!v || !/^[\w-]{11}$/.test(v.id) || v.id === now.id || v.at < now.at || !card.isConnected) return;
+    const pic = new Image();
+    pic.alt = "";
+    pic.onload = () => {
+      if (!card.isConnected) return;
+      now = v;
+      card.querySelector("img").replaceWith(pic);
+      card.href = `https://www.youtube.com/watch?v=${v.id}`;
+      $("#vidTitle").textContent = v.title;
+    };
+    pic.src = `${WORKER}/latest/thumb`;
+  }).catch(() => { /* the one above is fine */ });
+  // Nothing loads from YouTube until you press play.
+  card.onclick = (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${now.id}?autoplay=1&rel=0&playsinline=1`;
+    f.title = now.title;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    card.remove();
+    box.append(f);
+    f.focus();
+  };
+})();
 
 // ------------------------------------------------------------------ the title types itself
 if (!calm) {
@@ -305,6 +440,137 @@ if (!calm) {
     await wait(1400); caret.remove();
   })();
 }
+
+// ------------------------------------------------------------------ the moving box
+// Taped shut. Two eyes in the handle hole follow the cursor. Knock, and it answers.
+// While he peeks from somewhere else, the box is empty.
+let out = false;
+(() => {
+  const el = $("#box"), cv = $("#box canvas"), g = cv.getContext("2d"), says = $("#box .says");
+  const night = document.documentElement.classList.contains("night");
+  const SAY = ["...", "Shh. I'm packing.", "Is it moving day?", "...no it isn't.", "You knock like a landlord.", "Do you have apples?", "Okay. Soon. Now shh."];
+  let look = [0, 0], shake = 0, hop = 0, next = 0, blinkAt = 1800, knocks = 0, quiet = 0;
+  const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const C = night ? { o: "#0a0d14", a: "#8a6238", b: "#76522d", l: "#9d7245", t: "#b39a6a", d: "#04060a", p: "#c9c2b0" } : { o: "#4a3017", a: "#c98f4f", b: "#b07a3e", l: "#d9a362", t: "#ecd29a", d: "#20140a", p: "#fbf5e6" };
+  function draw(t) {
+    const sx = shake > t ? Math.round(Math.sin(t / 22) * 1.4) : 0;
+    const q = hop > t ? (hop - t) / 260 : 0, up = Math.round(Math.sin(q * Math.PI) * 4);
+    g.clearRect(0, 0, 58, 44);
+    g.fillStyle = night ? "rgba(0,0,0,.45)" : "rgba(74,48,23,.18)"; g.fillRect(3 + up, 42, 52 - up * 2, 2);
+    const x = 5 + sx, y = 9 - up;
+    R(C.o, x - 1, y - 1, 50, 35); R(C.a, x, y, 48, 33); R(C.b, x + 40, y, 8, 33); R(C.l, x, y, 48, 3);
+    R(C.b, x, y + 3, 48, 1);
+    R(C.t, x + 20, y, 8, 11); R(night ? "#9c8556" : "#d9bd84", x + 20, y + 10, 8, 1);
+    // The handle hole, with someone looking out.
+    R(C.o, x + 10, y + 13, 20, 9); R(C.d, x + 11, y + 14, 18, 7);
+    const open = t < blinkAt || t > blinkAt + 150;
+    if (t > blinkAt + 150) blinkAt = t + rnd(1800, 5200);
+    if (!out) for (const ex of [14, 22]) {
+      const lx = x + ex + look[0], ly = y + 15 + look[1];
+      if (!open) { R("#62b030", lx, ly + 2, 5, 1); continue; }
+      R("#f5a03c", lx, ly, 5, 5); R("#171717", lx + 1, ly + 1, 3, 3); R("#ffffff", lx + 3, ly + 1, 1, 1);
+    }
+    // This way up, and a label nobody can read yet.
+    [[34, 1], [33, 3], [32, 5], [33, 3], [33, 3], [33, 3]].forEach(([ax, w], i) => R(C.o, x + ax, y + 24 + i, w, 1));
+    R(C.p, x + 5, y + 24, 15, 7); R("#d9452b", x + 6, y + 25, 9, 1); R(C.o, x + 6, y + 27, 12, 1); R(C.o, x + 6, y + 29, 7, 1);
+    // A feather that got left on the lid.
+    R("#62b030", x + 38, y - 3, 4, 2); R("#8fd63a", x + 40, y - 5, 4, 2); R("#1f3d1a", x + 36, y - 2, 2, 1);
+  }
+  const say = (text) => { says.textContent = text; says.classList.add("on"); clearTimeout(quiet); quiet = setTimeout(() => says.classList.remove("on"), 1900); };
+  addEventListener("pointermove", (e) => {
+    const r = cv.getBoundingClientRect(), dx = e.clientX - (r.left + r.width * .43), dy = e.clientY - (r.top + r.height * .55);
+    look = [Math.max(-2, Math.min(2, Math.round(dx / 130))), Math.max(-1, Math.min(1, Math.round(dy / 130)))];
+    if (night) { const h = $(".hero").getBoundingClientRect(); $("#dark").style.setProperty("--mx", e.clientX - h.left + "px"); $("#dark").style.setProperty("--my", e.clientY - h.top + "px"); }
+  }, { passive: true });
+  el.onclick = () => {
+    const t = performance.now();
+    hop = calm ? 0 : t + 260; shake = calm ? 0 : t + 420;
+    say(out ? "(Nobody's home.)" : SAY[Math.min(knocks++, SAY.length - 1)]);
+    try { navigator.vibrate?.(14); } catch { /* fine */ }
+  };
+  const step = (t) => {
+    if (!document.hidden && scrollY < innerHeight) {
+      if (!calm && !out && t > next) { if (next) shake = t + rnd(260, 560); next = t + rnd(4200, 9000); }
+      draw(t);
+    }
+    if (!calm) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  if (calm) addEventListener("pointermove", () => draw(performance.now()), { passive: true });
+})();
+
+// ------------------------------------------------------------------ "Want me to tell you when I move in?"
+let asking = false; // he's at the card, so he isn't anywhere else
+(() => {
+  const API = "https://kiwi-supporter.kiwi-pet.workers.dev/notify", KEY = "kiwiti-tell", opened = Date.now();
+  const kiwi = $("#ask .kiwi"), face = $("#ask .kiwi img"), says = $("#askSays"), q = $("#askQ"), form = $("#askForm"), mail = $("#askMail"), line = $("#askForm .line"), sendBtn = $("#askSend"), fine = $("#askFine"), tag = $("#askTag");
+  const FINE = fine.innerHTML;
+  let typing = 0, mood = 0;
+  const look = (f, ms) => { face.src = `img/${f}.png`; clearTimeout(mood); if (ms) mood = setTimeout(() => (face.src = "img/look.png"), ms); };
+  const hop = () => { kiwi.classList.remove("hop"); void kiwi.offsetWidth; kiwi.classList.add("hop"); };
+  /** He says it a letter at a time; screen readers get it whole. */
+  const say = async (text) => {
+    const me = ++typing;
+    hop();
+    if (calm) { says.textContent = text; return; }
+    says.setAttribute("aria-label", text);
+    for (let i = 1; i <= text.length; i++) {
+      if (me !== typing) return;
+      says.textContent = text.slice(0, i);
+      await wait(/[.?!]/.test(text[i - 1]) ? 170 : 24);
+    }
+  };
+  const done = (email, fresh) => {
+    q.hidden = form.hidden = true;
+    tag.hidden = false;
+    $("#askTag b").textContent = email;
+    look("happy");
+    if (fresh) say("Got it. I wrote it down with my foot."); else says.textContent = "I've got you written down. See you on moving day.";
+    fine.innerHTML = 'He\'ll write once, on moving day. <button type="button">Wrong email?</button>';
+    $("#askFine button").onclick = () => { try { localStorage.removeItem(KEY); } catch { /* fine */ } tag.hidden = true; look("look"); mail.value = email; ask(); };
+  };
+  const ask = () => { q.hidden = true; form.hidden = false; fine.innerHTML = FINE; say("Okay! Where do I write to?"); mail.focus({ preventScroll: true }); };
+  $("#askYes").onclick = () => { look("happy", 900); ask(); };
+  $("#askNo").onclick = () => {
+    q.hidden = true;
+    kiwi.classList.add("duck");
+    say("Oh. Okay. I'll just be in my box.");
+    fine.innerHTML = '<button type="button">Wait, come back. Tell me.</button>';
+    $("#askFine button").onclick = () => { kiwi.classList.remove("duck"); look("happy", 1200); ask(); };
+  };
+  mail.oninput = () => line.classList.remove("bad");
+  const oops = (text) => { line.classList.remove("bad"); void line.offsetWidth; line.classList.add("bad"); say(text); mail.focus({ preventScroll: true }); };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const email = mail.value.trim();
+    if (!/^[^@\s<>"']{1,64}@[^@\s<>"']+\.[^@\s<>"']{2,}$/.test(email)) return oops(email ? "Hm. That doesn't look like an email." : "You have to write something in it.");
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Writing...";
+    try {
+      const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, website: form.website.value, t: Date.now() - opened }) });
+      const b = await r.json().catch(() => ({}));
+      if (!r.ok) oops(r.status === 400 || r.status === 429 ? b.error || "Hm. Try again?" : "I dropped my pencil. Try again in a minute?");
+      else {
+        try { localStorage.setItem(KEY, email); } catch { /* private mode */ }
+        done(email, true);
+      }
+    } catch { oops("I can't reach the post office. Are you online?"); }
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Tell him";
+  };
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch { /* fine */ }
+  if (saved) done(saved, false);
+  else if (!calm) {
+    // He pops up and asks as you get here.
+    kiwi.classList.add("duck");
+    says.textContent = "";
+    says.setAttribute("aria-label", "Psst. Want me to tell you when I move in?");
+    new IntersectionObserver(([e], me) => { if (e.isIntersecting) { me.disconnect(); kiwi.classList.remove("duck"); wait(350).then(() => !q.hidden && say("Psst. Want me to tell you when I move in?")); } }, { threshold: .35 }).observe($("#ask"));
+  }
+  new IntersectionObserver(([e]) => { asking = e.isIntersecting; if (asking) document.querySelectorAll(".peek").forEach((b) => b.remove()); }, { threshold: .15 }).observe($("#ask"));
+  setInterval(() => { if (face.src.endsWith("look.png") && !document.hidden) look("happy", 150); }, 4300);
+})();
 
 // ------------------------------------------------------------------ sightings
 const KEY = "kiwiti-spotted";
@@ -348,11 +614,13 @@ let current = null;
 
 function spots() {
   const S = SIZE(), W = innerWidth, H = innerHeight, list = [];
-  list.push({ side: "bottom", x: rnd(W * .08, W * .92 - S), y: H });
+  // Not under the box while it's on screen: that would be two of him.
+  const side = Math.random() < .5 ? rnd(W * .04, W * .24 - S / 2) : rnd(W * .74, W * .94 - S);
+  if (scrollY > H * .6 || W > 700) list.push({ side: "bottom", x: scrollY > H * .6 ? rnd(W * .08, W * .92 - S) : side, y: H });
   list.push({ side: "left", x: 0, y: rnd(H * .25, H * .8 - S) });
   list.push({ side: "right", x: W, y: rnd(H * .25, H * .8 - S) });
   if (W > 700) list.push({ side: "top", x: rnd(W * .3, W * .7 - S), y: 0 });
-  for (const c of document.querySelectorAll(".card, .video")) {
+  for (const c of document.querySelectorAll(".card, .screen")) {
     const r = c.getBoundingClientRect();
     if (r.top > S * .7 && r.top < H - 30 && r.width > S * 2) list.push({ side: "card", el: c, x: rnd(r.left + 24, r.right - S - 24), y: r.top });
   }
@@ -426,17 +694,21 @@ async function throwBall(a, b) {
 }
 
 async function life() {
-  await wait(calm ? 3000 : 2200);
+  await wait(calm ? 4000 : 4200);
   for (;;) {
-    if (document.hidden) { await wait(1000); continue; }
+    if (document.hidden || asking) { await wait(700); continue; }
     const list = spots();
     const a = list[Math.floor(Math.random() * list.length)];
+    // He slips out of the box first.
+    out = true;
+    if (scrollY < innerHeight) await wait(500);
+    if (asking) { out = false; continue; }
     const p = (current = makePeek(a));
     await show(p);
     await wait(rnd(500, 900));
     await blink(p);
     await wait(rnd(500, 1400));
-    if (!p.gone && !calm && Math.random() < .5) {
+    if (!p.gone && !calm && !asking && Math.random() < .5) {
       // Throws the ball, ducks, and turns up somewhere else to catch it.
       const far = list.filter((s) => s !== a && s.side !== a.side);
       const b = makePeek(far[Math.floor(Math.random() * far.length)] || a);
@@ -452,6 +724,8 @@ async function life() {
     } else {
       await hide(p);
     }
+    await wait(400);
+    out = false;
     await wait(rnd(calm ? 6000 : 1800, calm ? 12000 : 5200));
   }
 }

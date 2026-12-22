@@ -1,0 +1,7 @@
+/* Pixelify Sans, with Tiny5's plainer 1 2 5 7 and B C E G T Z swapped in where
+   Pixelify's misread (5 as S, T as an arrow). Same set as the app's pixel.css.
+   Both fonts: SIL Open Font License, see OFL.txt. */
+@font-face { font-family: "Pixelify Sans"; font-weight: 100 550; font-display: swap; src: url("pixelify-500.woff2") format("woff2"); }
+@font-face { font-family: "Pixelify Sans"; font-weight: 551 900; font-display: swap; src: url("pixelify-600.woff2") format("woff2"); }
+@font-face { font-family: "Pixelify Sans"; font-weight: 100 550; font-display: swap; src: url("tiny5.woff2") format("woff2"); unicode-range: U+0031, U+0032, U+0035, U+0037, U+0042, U+0043, U+0045, U+0047, U+0054, U+005A; }
+@font-face { font-family: "Pixelify Sans"; font-weight: 551 900; font-display: swap; src: url("tiny5.woff2") format("woff2"); unicode-range: U+0031, U+0032, U+0035, U+0037, U+0042, U+0043, U+0045, U+0047, U+0054, U+005A; }
